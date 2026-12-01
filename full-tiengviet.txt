@@ -1,0 +1,1238 @@
+Câu 1–30
+Câu 1 (chọn 1)
+Bạn đang cấu hình quyền công cụ cho một trợ lý dựa trên Claude. Trách nhiệm của trợ lý chỉ yêu cầu quyền đọc một knowledge base và quyền ghi vào một hàng đợi bản nháp, ngoài ra không gì khác. Thiết kế phạm vi nào áp dụng tốt nhất nguyên tắc đặc quyền tối thiểu?
+• A. Cho phép truy cập mọi công cụ với quyền đọc trên toàn hệ thống.
+• B. Allow-list theo vai trò gồm đúng công cụ đọc knowledge base và ghi hàng đợi bản nháp, được thực thi ở tầng điều phối (orchestration).
+• C. Cho phép truy cập mọi công cụ trong danh mục và dựa vào mô hình tự từ chối công cụ không nên dùng.
+• D. Tắt hoàn toàn mọi công cụ để có bề mặt quyền tối thiểu.
+Đáp án: B
+Câu 2 (chọn 2)
+Bạn đang chạy một thí nghiệm có kiểm soát để so sánh hai prompt và phải hoàn tất các bước thiết kế trước khi chạy. Hai bước nào phải hoàn thành TRƯỚC khi chạy thí nghiệm với phân nhóm ngẫu nhiên?
+• A. Xác định kích thước hiệu ứng tối thiểu có thể phát hiện và cỡ mẫu cần thiết để đủ power.
+• B. Quyết định thăng cấp, loại bỏ hay lặp lại phương án dựa trên phân tích.
+• C. Định nghĩa giả thuyết và chỉ số thành công chính cho phép so sánh.
+• D. Phân tích kết quả theo chỉ số thành công và ngưỡng ý nghĩa đã định trước.
+• E. Ghi lại khuyến nghị, các đánh đổi đã chấp nhận và các phương án đã cân nhắc.
+Đáp án: A, C
+Câu 3 (chọn 1)
+Bạn đang review bộ quy tắc quyền Claude Code của đồng nghiệp cho đợt triển khai doanh nghiệp. Quy tắc cấp quyền Bash không giới hạn cho mọi dự án và mọi lập trình viên. Phản hồi nào phù hợp nhất?
+• A. Cấp thêm quyền không giới hạn cho các nhóm công cụ khác để Bash không "thoáng" hơn các công cụ khác, mở rộng bề mặt tấn công nhân danh sự nhất quán.
+• B. Duyệt quyền Bash không giới hạn như hiện tại vì thu hẹp sẽ tăng độ phức tạp cấu hình, chấp nhận toàn bộ bề mặt tấn công.
+• C. Thay Bash không giới hạn bằng các pattern công cụ phạm vi hẹp chỉ cho phép đúng các lệnh workflow cần, và thêm quy tắc deny rõ ràng cho các thao tác nhạy cảm.
+• D. Tắt mọi quy tắc quyền để mọi lệnh ở mọi dự án chạy không có giới hạn hay quy tắc deny nào.
+Đáp án: C
+Câu 4 (chọn 2)
+Một kiến trúc sư cấp cao đang quản lý kỳ vọng của các bên liên quan cho một trợ lý báo cáo dựa trên Claude ở giữa giai đoạn phát triển. Các bên liên quan ngày càng lo ngại về độ trễ phản hồi. Hai hành động nào giải quyết trực tiếp nhất việc căn chỉnh kỳ vọng?
+• A. Trình bày số liệu độ trễ p50 và p95 đo được so với ngưỡng SLA đã thỏa thuận để các bên có dữ liệu chính xác.
+• B. Tạm dừng toàn bộ phát triển cho đến khi vấn đề độ trễ được giải quyết hoàn toàn.
+• C. Thông báo rằng độ trễ là giới hạn đã biết của LLM, không thể khắc phục.
+• D. Thay mô hình Claude bằng mô hình bên thứ ba để thể hiện sự phản hồi nhanh.
+• E. Cùng các bên liên quan điều chỉnh định nghĩa SLA nếu mục tiêu hiện tại không khả thi với ràng buộc production.
+Đáp án: A, E
+Câu 5 (chọn 1)
+Bạn hỗ trợ một nhóm mà các phiên Claude Code luôn tải từ 60 công cụ MCP trở lên từ nhiều server, làm cạn ngân sách context trước khi phiên bắt đầu. Điều chỉnh nào giải quyết trực tiếp nhất mà không làm mất năng lực?
+• A. Bật Tool Search để định nghĩa công cụ được hoãn lại và khám phá khi cần, thay vì tải hết vào context từ đầu.
+• B. Tắt mọi MCP server để giải phóng context, chấp nhận mất toàn bộ quyền truy cập công cụ.
+• C. Tăng độ dài prompt với thêm hướng dẫn và ngữ cảnh — điều này tốn thêm context chứ không giảm chi phí định nghĩa công cụ.
+• D. Thêm MCP server để nhóm có nhiều năng lực hơn — làm tăng chứ không giảm số định nghĩa công cụ được tải.
+Đáp án: A
+Câu 6 (chọn 2)
+Bạn đang review một đặc tả tích hợp để tìm lỗ hổng bảo mật. Hai phát hiện nào là lỗ hổng bảo mật thực sự?
+• A. Lời gọi công cụ chạy phía server dưới một service principal đặc quyền tối thiểu với quyền giới hạn phạm vi.
+• B. Thông tin xác thực dịch vụ được đặt trong context của prompt, nơi chúng có thể rò rỉ vào log và trace.
+• C. Kiểm soát truy cập theo vai trò (RBAC) chỉ được thực thi ở tầng hiển thị phản hồi, sau khi mô hình đã truy cập dữ liệu bị hạn chế.
+• D. Token OAuth theo từng người dùng được trao đổi với quyền giới hạn phạm vi và làm mới trong phiên.
+• E. Đầu vào/đầu ra của công cụ được mã hóa khi truyền bằng TLS giữa các dịch vụ.
+Đáp án: B, C
+Câu 7 (chọn 1)
+Bạn điều tra một MCP server lỗi ở lần chạy đầu tiên nhưng chạy được ở các lần sau. Các hộp thoại cấp quyền của hệ thống xuất hiện trong lần chạy đầu. Phản hồi nào phù hợp nhất?
+• A. Nhận diện việc cấp quyền ở lần chạy đầu là nguyên nhân, ghi hành vi dự kiến này vào tài liệu onboarding, và xác nhận các lần chạy sau đều thành công.
+• B. Cài lại hệ điều hành để xóa trạng thái quyền mà không xác nhận trước liệu việc cấp quyền một lần có gây lỗi hay không.
+• C. Tắt hẳn hộp thoại cấp quyền của hệ điều hành, chấp nhận rủi ro bảo mật và không kiểm tra lỗi có lặp lại không.
+• D. Coi lỗi lần đầu là lỗi vĩnh viễn, thay MCP server và không kiểm tra các lần chạy sau.
+Đáp án: A
+Câu 8 (chọn 2)
+Một nhóm kỹ thuật đang lập danh mục rủi ro riêng của việc dùng Claude trong hệ thống hỏi đáp dựa trên tài liệu. Hai mục nào là kiểu lỗi đặc thù của hệ thống LLM chứ không phải lỗi phần mềm thông thường?
+• A. Chứng chỉ TLS hết hạn chặn các lời gọi API ra ngoài tới Claude.
+• B. Timeout kết nối cơ sở dữ liệu khiến truy xuất trả về tập rỗng.
+• C. Mô hình từ chối một truy vấn hợp lệ vì đặc điểm bề mặt kích hoạt một mẫu an toàn quá rộng.
+• D. Load balancer cấu hình sai định tuyến request tới phiên bản API đã lỗi thời.
+• E. Mô hình tạo ra câu trả lời nghe hợp lý nhưng không được tài liệu truy xuất nào hỗ trợ.
+Đáp án: C, E
+Câu 9 (chọn 2)
+Bạn đang đánh giá rủi ro cho một triển khai Claude dự kiến và phải hoàn tất các bước kiểm kê trước khi đánh giá mối đe dọa đối với tài sản. Hai bước nào phải hoàn thành TRƯỚC khi đánh giá mối đe dọa để ước tính khả năng xảy ra và tác động?
+• A. Ghi lại kết quả đánh giá và trình bày với hội đồng rủi ro.
+• B. Đề xuất biện pháp giảm thiểu và chấp nhận rủi ro tồn dư cho mọi mối đe dọa đã xác định.
+• C. Xác định các tài sản mà triển khai chạm tới, cùng mức độ nhạy cảm của từng tài sản.
+• D. Đề xuất biện pháp giảm thiểu và chấp nhận rủi ro tồn dư cho các rủi ro còn lại.
+• E. Liệt kê các tác nhân đe dọa và vector tấn công liên quan đến triển khai.
+Đáp án: C, E
+Câu 10 (chọn 2)
+Bạn đang tổng hợp các chiến thuật guardrail cho một trợ lý hướng khách hàng. Hai chiến thuật nào thuộc danh sách guardrail?
+• A. Nhúng các cụm từ override được duyệt sẵn để người dùng có thể vượt qua guardrail.
+• B. Hạ temperature toàn cục để loại bỏ mọi biến thiên trong phản hồi.
+• C. Xác thực đầu ra mô hình theo một schema có cấu trúc trước khi thực hiện hành động phía sau.
+• D. Kết hợp guardrail ở mức prompt với kiểm tra nội dung lúc chạy, thay vì chỉ dựa vào một trong hai.
+• E. Chỉ dựa vào một system prompt được gia cố làm cơ chế guardrail duy nhất.
+Đáp án: C, D
+Câu 11 (chọn 1)
+Bạn chẩn đoán một phiên Claude Code mà subagent dùng 50.000 token context trước khi kỹ sư gõ tin nhắn nào. Nguyên nhân gốc khả dĩ nhất là gì?
+• A. Bố cục bàn phím hoặc cấu hình bộ gõ của lập trình viên gây tăng tiêu thụ context.
+• B. Có nhiều MCP server được cấu hình, mỗi server góp định nghĩa công cụ vào context; Tool Search không được bật nên mọi định nghĩa đều tải từ đầu.
+• C. Mô hình có "sở thích cá nhân" hoặc hành vi mặc định âm thầm tiêu tốn context, không liên quan cấu hình công cụ.
+• D. Cài đặt hiển thị font hoặc tỉ lệ màn hình của IDE chuyển đầu ra hình ảnh thành token context.
+Đáp án: B
+Câu 12 (chọn 1)
+Một quản lý muốn mọi kỹ sư làm chung một repository dùng định nghĩa MCP server giống hệt nhau mà không cần đồng bộ thủ công. Cách cấu hình nào đáp ứng yêu cầu?
+• A. Cấu hình managed do quản trị viên đẩy xuống mọi máy.
+• B. Biến môi trường đặt ở cấp hệ điều hành trên từng máy.
+• C. Các file .claude/settings.json và .mcp.json phạm vi project được commit vào repository.
+• D. Mỗi kỹ sư tự duy trì file ~/.claude/settings.json cá nhân chứa các định nghĩa chung.
+Đáp án: C
+Câu 13 (chọn 1)
+Bạn hỗ trợ một kỹ sư có phiên Claude Code báo bị từ chối quyền trong khi kỹ sư nghĩ hành động đó được phép. Bước xử lý nào phù hợp nhất?
+• A. Bảo kỹ sư thử lại nguyên văn nhiều lần cho đến khi hết bị từ chối, không kiểm tra quy tắc quyền.
+• B. Tắt toàn bộ hệ thống quyền ở mọi phạm vi để hết bị từ chối.
+• C. Kiểm tra các quy tắc quyền đang hiệu lực ở mọi phạm vi — managed, dòng lệnh, local, project và user — để tìm quy tắc nào đang từ chối và xác nhận nên sửa hay giữ nguyên.
+• D. Cấp cho kỹ sư quyền Bash không giới hạn để vượt qua quy tắc gây từ chối.
+Đáp án: C
+Câu 14 (chọn 1)
+Bạn tích hợp Claude Code vào quy trình pull request của nhóm. Nhóm muốn review có AI hỗ trợ nhưng không bỏ bước duyệt của con người. Thiết kế nào phù hợp nhất?
+• A. Claude Code review pull request và đăng bản phân tích có cấu trúc dưới dạng comment, còn người review giữ quyền quyết định duyệt theo quy tắc branch protection hiện có.
+• B. Claude Code tự động merge mọi pull request sau khi phân tích, bỏ qua duyệt của con người và branch protection.
+• C. Claude Code tắt mọi quy tắc branch protection để đơn giản hóa merge, bỏ bước duyệt bắt buộc của con người.
+• D. Claude Code âm thầm xóa các pull request nó đánh giá là kém chất lượng mà không comment hay báo tác giả.
+Đáp án: A
+Câu 15 (chọn 1)
+Một nhóm platform vận hành hệ thống đa agent tự host trên Kubernetes, điều phối bảy agent chuyên biệt cho xử lý hóa đơn. Nhóm tốn khoảng 40% năng lực kỹ thuật cho bảo trì hạ tầng, độ tin cậy của message bus và khôi phục trạng thái agent. CFO yêu cầu bạn đánh giá việc chuyển sang hạ tầng managed agents để lấy lại năng lực kỹ thuật. Trưởng bộ phận bảo mật yêu cầu mọi dữ liệu tài chính của khách hàng phải nằm trong ranh giới mạng đã được phê duyệt. Yếu tố nào nên ảnh hưởng mạnh nhất đến khuyến nghị của bạn?
+• A. Bảy agent hiện tại có khớp gọn với các pattern mà managed agents hỗ trợ hay không.
+• B. Managed agents có giảm chi phí token trên mỗi hóa đơn ở khối lượng xử lý hiện tại hay không.
+• C. Managed agents có hỗ trợ topology bus hiện tại của nhóm platform hay không.
+• D. Cách managed agents xử lý dữ liệu có đáp ứng ranh giới mạng mà bộ phận bảo mật yêu cầu hay không.
+Đáp án: D
+Câu 16 (chọn 2)
+Bạn đang soạn một hướng dẫn kiến trúc cho triển khai mới và phải hoàn tất các bước lập kế hoạch trước khi viết từng phần. Hai bước nào phải hoàn thành TRƯỚC khi viết từng phần của hướng dẫn?
+• A. Xác định đối tượng đọc và các câu hỏi mà hướng dẫn phải trả lời cho đối tượng đó.
+• B. Dịch hướng dẫn sang các ngôn ngữ khu vực được hỗ trợ trước khi viết.
+• C. Xác nhận hướng dẫn với nhóm triển khai và đưa các chỉnh sửa vào.
+• D. Đưa tài liệu vào quản lý phiên bản và đặt lịch review định kỳ.
+• E. Lập dàn ý các phần: tổng quan, thành phần, hợp đồng giao tiếp (contracts), luồng xử lý, runbook và giới hạn.
+Đáp án: A, E
+Câu 17 (Có/Không)
+Bạn đánh giá các nhận định về chiến lược truy xuất (retrieval) của một nhóm khác. Với mỗi nhận định, chọn Có nếu nói chung là chính xác, ngược lại chọn Không.
+• A. Truy xuất vector dày (dense) phù hợp để tìm lại ý định được diễn đạt khác đi (paraphrase) trên văn bản phi cấu trúc. → Có
+• B. Truy xuất khớp từ thưa (sparse) tìm chính xác các thuật ngữ (như mã định danh, token hiếm) tin cậy hơn so với chỉ dùng dense. → Có
+• C. Truy xuất bằng truy vấn có cấu trúc phù hợp cho tác vụ lọc-và-tổng hợp trên kho dữ liệu quan hệ có schema và index. → Có
+• D. Truy xuất hybrid giống hệt truy xuất chỉ dense và có cùng đặc tính recall. → Không
+• E. Lấy mẫu ngẫu nhiên từ kho dữ liệu là chiến lược truy xuất hợp lý cho hỏi đáp production. → Không
+Câu 18 (chọn 2)
+Một trợ lý nghiên cứu dựa trên Claude bắt đầu đưa ra câu trả lời tự tin mâu thuẫn với tài liệu nguồn đã truy xuất, dù pipeline truy xuất không thay đổi. Hai hành động chẩn đoán nào xác định trực tiếp nhất nguyên nhân gốc?
+• A. Tăng kích thước context window để chứa thêm chunk mỗi truy vấn.
+• B. Chuyển index sang mô hình embedding dày hơn để cải thiện điểm liên quan của chunk.
+• C. Kiểm tra lỗi có tái hiện trên phiên bản mô hình trước không, để kiểm tra khả năng không khớp mô hình.
+• D. Giảm temperature để giảm biến thiên phản hồi ở mọi loại truy vấn.
+• E. Kiểm tra các chỉ dẫn grounding trong system prompt xem ràng buộc trích dẫn có còn nguyên không.
+Đáp án: C, E
+Câu 19 (chọn 1) — trang đánh dấu "chưa chắc chắn"
+Một kiến trúc sư giải pháp phân tích phản hồi của các bên liên quan sau quý đầu triển khai tự động hóa mua sắm dùng Claude. Có bốn phát biểu: (1) "Đội mua sắm xử lý gấp 3 lần số đơn mua hàng mỗi chuyên viên mỗi ngày." (2) "Chúng tôi đã loại bỏ hẳn vị trí nhập liệu thủ công và chuyển nhân sự sang quản lý quan hệ nhà cung cấp." (3) "Chi phí tích hợp API đang vượt 40% so với ngân sách dự kiến trên mỗi giao dịch." (4) "Độ trễ phản hồi trong các đợt chạy batch cuối tháng trung bình 11 giây, so với SLA cam kết 5 giây." Phương án nào xác định đúng trụ cột giá trị kinh doanh chính của từng phát biểu?
+• A. (1) Hiệu quả (Efficiency); (2) Chuyển đổi (Transformation); (3) Chi phí giải pháp; (4) SLA hiệu năng
+• B. (1) Năng suất (Productivity); (2) Hiệu quả (Efficiency); (3) Chi phí giải pháp; (4) SLA hiệu năng
+• C. (1) Chuyển đổi; (2) Năng suất; (3) Chi phí giải pháp; (4) Hiệu quả
+• D. (1) Hiệu quả; (2) Năng suất; (3) SLA hiệu năng; (4) Chi phí giải pháp
+Đáp án: B
+Câu 20 (Có/Không)
+Bạn là kiến trúc sư giải pháp đánh giá các use case ứng viên cho một chương trình dùng Claude. Với mỗi kịch bản, chọn Có nếu Claude phù hợp làm giải pháp chính ở cấp kiến trúc, ngược lại chọn Không.
+• A. Soạn bản nháp đầu của báo cáo điều tra từ log sự cố bán cấu trúc để chuyên viên review. → Có
+• B. Tính điểm gian lận thời gian thực với độ trễ dưới 50 ms trên pipeline streaming. → Không
+• C. Review hợp đồng dài với trích xuất điều khoản có cấu trúc và đánh dấu điểm sai lệch. → Có
+• D. Thay thế vector index cho truy xuất ngữ nghĩa trên kho hàng triệu tài liệu. → Không
+• E. Phân loại ticket hỗ trợ vào 30 danh mục kèm lý do cho việc định tuyến. → Có
+Câu 21 (chọn 1)
+Bạn là kiến trúc sư hỗ trợ giai đoạn lặp cải tiến (iteration) của một hệ thống Claude đã triển khai. Hoạt động nào phù hợp nhất với giai đoạn này?
+• A. Xây lại toàn bộ kiến trúc từ đầu mỗi chu kỳ, bất kể telemetry, đánh giá và phản hồi cho thấy gì.
+• B. Ngừng đo lường kết quả production sau khi go-live, coi đó là kết thúc chu kỳ đánh giá.
+• C. Bỏ khung đánh giá và bộ tham chiếu khi đã lên production.
+• D. Xem xét telemetry production, đánh giá đầu ra lấy mẫu và phản hồi của các bên để xác định thay đổi có tác động lớn nhất cho chu kỳ tới, rồi lên kế hoạch thay đổi dựa trên khung đánh giá.
+Đáp án: D
+Câu 22 (phân loại)
+Phân loại các chiến lược chunking theo loại kho dữ liệu phù hợp nhất: "Tài liệu dài có cấu trúc", "Bản ghi ngắn không đồng nhất" hoặc "Code hoặc đặc tả phân cấp".
+• A. Chunking theo hàm hoặc theo section cho module code → Code hoặc đặc tả phân cấp
+• B. Chunking nhận biết cấu trúc cây, theo phân cấp của code hoặc đặc tả → Code hoặc đặc tả phân cấp
+• C. Chunking theo từng bản ghi, mỗi bản ghi là một chunk → Bản ghi ngắn không đồng nhất
+• D. Chunking ngữ nghĩa theo ranh giới điều khoản hoặc đoạn văn → Tài liệu dài có cấu trúc
+• E. Chunking kích thước cố định có chồng lấn cho các bản ghi ngắn độ dài tương tự → Bản ghi ngắn không đồng nhất
+• F. Chunking phân cấp phản ánh cấu trúc section của tài liệu → Tài liệu dài có cấu trúc
+Câu 23 (Có/Không)
+Bạn đánh giá các nhận định về prompting trong tài liệu thiết kế của đồng nghiệp. Chọn Có nếu nhận định là thực hành tốt, ngược lại chọn Không.
+• A. Zero-shot là điểm khởi đầu phù hợp cho phân loại tập đóng khi danh mục và mô tả đã có trong prompt. → Có
+• B. Thêm bộ ví dụ few-shot với đúng tên trường giúp neo định dạng đầu ra cho tác vụ trích xuất. → Có
+• C. Chain-of-thought nên là mặc định cho mọi tác vụ bất kể độ phức tạp. → Không
+• D. Câu hỏi dẫn dắt (leading question) được giảm thiểu tốt nhất bằng cách yêu cầu so sánh cân bằng với tiêu chí nêu rõ. → Có
+• E. Có thể bỏ qua khác biệt hành vi giữa các phiên bản mô hình khi prompt đã được xác nhận trên một phiên bản. → Không
+Câu 24 (chọn 1)
+Bạn đánh giá một hệ thống Claude có rủi ro chính là chất lượng âm thầm suy giảm ở các đầu ra liên quan an toàn sau khi nâng cấp phiên bản mô hình. Hoạt động đánh giá nào xử lý trực tiếp nhất rủi ro này?
+• A. Tắt đánh giá adversarial trong các đợt nâng cấp để giảm chi phí, chấp nhận không phát hiện suy giảm cho đến khi xuất hiện ở production.
+• B. Xoay vòng ngẫu nhiên đầu vào adversarial để không có hai lần nâng cấp nào được chấm trên cùng một bộ.
+• C. Bỏ đánh giá mỗi lần nâng cấp và dựa vào khiếu nại của người dùng.
+• D. Duy trì một bộ đánh giá adversarial với điểm số gắn theo phiên bản, để mỗi lần nâng cấp được đo trên cùng bộ đó trước khi đưa lên.
+Đáp án: D
+Câu 25 (chọn 1)
+Bạn xử lý một mẫu đầu vào tấn công trong đó người dùng chèn văn bản tự xưng có quyền admin và yêu cầu mô hình bỏ qua các giới hạn an toàn. Tổ hợp kiểm soát nào giảm thiểu hiệu quả nhất?
+• A. Tin rằng mô hình tự nhận ra và từ chối mọi nỗ lực vượt rào mà không cần chỉ dẫn prompt, classifier, quyền giới hạn hay log audit.
+• B. Chỉ dẫn ở mức prompt coi nội dung người dùng là dữ liệu không tin cậy, classifier lúc chạy phát hiện nỗ lực override, quyền công cụ giới hạn phạm vi không thể bị nâng bởi nội dung người dùng, và log audit các nỗ lực.
+• C. Gỡ bỏ mọi giới hạn an toàn để loại bỏ bề mặt tấn công.
+• D. Cấp cho người dùng bất kỳ mức đặc quyền nào họ tự khai trong tin nhắn.
+Đáp án: B
+Câu 26 (chọn 2)
+Một kỹ sư vận hành báo rằng pipeline dựa trên Claude bắt đầu trả JSON sai định dạng sau một đợt bảo trì định kỳ, gây lỗi xử lý phía sau. Hai bước điều tra nào cô lập trực tiếp nhất nguyên nhân gốc?
+• A. Xóa prompt cache và gửi lại mọi request đang chờ để loại bỏ prefix cache cũ.
+• B. So sánh system prompt và cấu hình schema đầu ra hiện tại với phiên bản tốt gần nhất trước đợt bảo trì.
+• C. Chuyển sang tier mô hình Claude khác để loại trừ thay đổi từ phía nhà cung cấp.
+• D. Tăng max_tokens để xem việc cắt cụt đầu ra có gây JSON không hoàn chỉnh không.
+• E. Chạy lại một tập request trước bảo trì trên cấu hình hiện tại và kiểm tra đầu ra thô của mô hình trước khi parse.
+Đáp án: B, E
+Câu 27 (chọn 1)
+Ban lãnh đạo kỹ thuật muốn triển khai Claude Skills cho 280 lập trình viên thuộc 14 nhóm. Skills sẽ chứa chuẩn code nội bộ, checklist review code và mẫu postmortem sự cố. Lãnh đạo hỏi cách quản trị việc tạo Skill để Skill luôn đáng tin cậy mà không bị nghẽn ở một nhóm trung tâm. Bạn nên khuyến nghị mô hình quản trị nào?
+• A. Từng lập trình viên trong 280 người tự tạo, không cần phối hợp ở cấp nhóm.
+• B. Một nhóm platform duy nhất chịu trách nhiệm tạo mọi Skill.
+• C. Phi tập trung hoàn toàn trên 14 nhóm, không review trước khi phát hành.
+• D. Liên kết (federated): 14 nhóm tự tạo, có một cổng review và phát hành tập trung.
+Đáp án: D
+Câu 28 (chọn 1)
+Bạn chuyển một triển khai Claude từ giai đoạn thiết kế sang triển khai. Gói bàn giao nào hỗ trợ trực tiếp nhất cho việc chuyển giao suôn sẻ?
+• A. Bộ slide thiết kế mới nhất, không có sơ đồ thành phần, hợp đồng giao tiếp, khung đánh giá, runbook hay danh sách giới hạn.
+• B. Một buổi trình bày miệng vào ngày bàn giao, không có tài liệu viết.
+• C. Tổng quan kiến trúc, ADR, hợp đồng giao tiếp thành phần, khung đánh giá kèm bộ tham chiếu, runbook, playbook trực on-call và danh sách giới hạn đã biết.
+• D. Chỉ mã nguồn, không có tài liệu tổng quan hay tài liệu hỗ trợ nào.
+Đáp án: C
+Câu 29 (chọn 2)
+Một đợt audit bảo mật phát hiện hai vấn đề: (1) mọi người dùng cuối dùng chung một API key, và (2) lời gọi công cụ được thực thi mà không ghi log người khởi tạo. Hai biện pháp nào xử lý trực tiếp các phát hiện này?
+• A. Xác thực đầu ra có cấu trúc theo schema trước khi thực hiện hành động phía sau.
+• B. Thực thi RBAC ở tầng truy xuất trước khi nội dung vào context của mô hình.
+• C. Đưa credential ra khỏi context prompt và lấy từ kho bí mật phía server.
+• D. Thêm thông tin người thực hiện vào log lời gọi công cụ để mỗi lời gọi ghi lại danh tính người khởi tạo.
+• E. Thay API key dùng chung bằng token OAuth theo từng người dùng với quyền giới hạn phạm vi.
+Đáp án: D, E
+Câu 30 (chọn 2)
+Một kiến trúc sư review công cụ sàng lọc ứng viên dựa trên Claude trước khi triển khai. Một bên liên quan khẳng định vì mô hình không được huấn luyện trên dữ liệu công ty nên không cần đánh giá thiên lệch (bias). Hai phản hồi nào phản bác chính xác nhất khẳng định này?
+• A. Nghĩa vụ minh bạch được đáp ứng chỉ bằng việc công bố có dùng AI, không cần đánh giá thêm.
+• B. Chỉ cần kiểm thử công bằng khi biết tập huấn luyện chứa nhãn nhóm được bảo vệ.
+• C. Mô hình có thể mang thiên lệch nhân khẩu học từ quá trình pretraining, biểu hiện trong kết quả sàng lọc bất kể fine-tuning.
+• D. Hệ thống nên được đánh giá bằng các chỉ số chênh lệch kết quả giữa các nhóm được bảo vệ trước khi triển khai.
+• E. Không cần đánh giá thiên lệch khi nhà cung cấp mô hình đã công bố chính sách sử dụng có trách nhiệm.
+Đáp án: C, D
+Câu 31–60
+Câu 31 (chọn 1)
+Bạn đang phân biệt yêu cầu chức năng và phi chức năng trong giai đoạn khảo sát (discovery). Mục nào là yêu cầu phi chức năng?
+• A. Hệ thống phải trích xuất một tập trường xác định từ file đính kèm hóa đơn và điền vào bản ghi dữ liệu phía sau.
+• B. Hệ thống phải tạo bản nháp phản hồi để người review chỉnh sửa trước khi gửi.
+• C. Hệ thống phải phân loại ticket đến vào một tập danh mục xác định.
+• D. Hệ thống phải phản hồi với độ trễ p95 dưới 800 ms ở lưu lượng request dự kiến.
+Đáp án: D
+Câu 32 (phân loại)
+Bạn sắp xếp các thành phần đã tách nhỏ trong pipeline xử lý hóa đơn. Với mỗi thành phần, chọn tầng thực thi: "Tiền xử lý (Pre-Processing)", "Giai đoạn mô hình (Model Stage)" hoặc "Hậu xử lý (Post-Processing)".
+• A. Claude phân loại loại hóa đơn → Giai đoạn mô hình
+• B. Lưu bản ghi đã xác thực vào hệ thống gốc (system of record) → Hậu xử lý
+• C. Xác thực schema các trường đã trích xuất → Hậu xử lý
+• D. Claude trích xuất các trường hóa đơn có cấu trúc → Giai đoạn mô hình
+• E. Che (redact) PII trong văn bản trước khi gọi mô hình → Tiền xử lý
+• F. Nhận dạng ký tự quang học (OCR) trên ảnh hóa đơn scan → Tiền xử lý
+Câu 33 (chọn 2)
+Một trợ lý AI thí điểm cho chuyên viên mua sắm có tỉ lệ chấp nhận phản hồi đầu tiên 89%, nhưng khảo sát sau đó cho thấy chuyên viên thường xuyên bác bỏ đề xuất nhà cung cấp của trợ lý sau khi cân nhắc các tiêu chí mà trợ lý không đánh giá. Chủ dự án muốn phát hành nguyên trạng vì tỉ lệ chấp nhận cao. Hai nhận định thuộc năng lực Discernment (phân định) nào bạn nên nêu TRƯỚC khi duyệt phát hành?
+• A. Chỉ riêng tỉ lệ chấp nhận đã chứng minh sẵn sàng cho production.
+• B. Tỉ lệ phản hồi khảo sát có thể không đại diện thống kê cho mọi chuyên viên.
+• C. Các tiêu chí không được xem xét cho thấy lỗ hổng phạm vi trong không gian đầu vào của trợ lý.
+• D. Việc được chấp nhận không chứng minh rằng đề xuất vẫn đúng sau khi chuyên viên xem xét.
+• E. Thời gian thí điểm có lẽ quá ngắn để chứng minh độ tin cậy cả năm.
+Đáp án: C, D
+Câu 34 (chọn 2)
+Một trợ lý dự báo doanh thu vượt mục tiêu chi phí tháng 38%. Profiling cho thấy ba nguyên nhân: phần mở đầu chính sách 6.000 token lặp lại mỗi lời gọi (45% chi phí), truy xuất chunk doanh số lịch sử trung bình 3.000 token mỗi lời gọi (30%), và suy luận trên mô hình tier flagship (25%). Các bên yêu cầu độ chính xác dự báo giữ nguyên. Hai tối ưu nào nên làm trước để giảm chi phí mà không ảnh hưởng độ chính xác?
+• A. Giảm số chunk doanh số lịch sử truy xuất mỗi truy vấn.
+• B. Cắt bớt phần mở đầu chính sách, bỏ các điều khoản không thiết yếu.
+• C. Bật prompt caching cho phần mở đầu chính sách tĩnh trên các lời gọi lặp lại.
+• D. Chuyển toàn bộ sang tier mô hình Claude nhỏ hơn, nhanh hơn.
+• E. Cache các chunk doanh số được truy xuất thường xuyên trong nhiều truy vấn hằng ngày.
+Đáp án: C, E
+Câu 35 (chọn 1)
+Một nhóm kỹ thuật tranh luận nên xây năng lực tạo hồ sơ pháp lý từ dữ liệu nội bộ dưới dạng Claude Skill hay MCP server. Năng lực này cần quy trình soạn thảo cố định kèm ví dụ, không cần gọi hệ thống bên ngoài trực tiếp, và phải dùng được trên ba nơi: claude.ai, tích hợp API nội bộ và Claude Code. Yếu tố nào ủng hộ mạnh nhất việc làm thành Skill?
+• A. Năng lực cần truy vấn cơ sở dữ liệu trực tiếp để lấy hồ sơ mới nhất.
+• B. Năng lực cũng phải gọi được từ giao diện dòng lệnh của lập trình viên.
+• C. Năng lực cần xác thực trực tiếp với identity provider của công ty.
+• D. Năng lực là kiến thức quy trình, không cần gọi hệ thống bên ngoài.
+Đáp án: D
+Câu 36 (Có/Không)
+Bạn audit một agent trợ lý mua sắm có nhiệm vụ soạn yêu cầu mua hàng để review. Với mỗi công cụ đang cấu hình, chọn Có nếu nên giữ sau audit đặc quyền tối thiểu, Không nếu nên gỡ bỏ.
+• A. Công cụ tra cứu danh mục chỉ đọc, trả về thông tin nhà cung cấp và SKU → Có
+• B. Công cụ gửi email trực tiếp yêu cầu mua hàng cho nhà cung cấp → Không
+• C. Công cụ ghi bản nháp, tạo bản nháp yêu cầu mua hàng trong hàng đợi review → Có
+• D. Công cụ admin cơ sở dữ liệu production không liên quan mua sắm → Không
+• E. Công cụ tài liệu chính sách chỉ đọc, trả về chính sách mua sắm liên quan → Có
+Câu 37 (Có/Không)
+Bạn đánh giá các nhận định về lựa chọn mô hình của một nhóm khác. Chọn Có nếu nhìn chung đúng, ngược lại chọn Không.
+• A. Mô hình suy luận nặng thường tốn nhiều rate limit hơn và chạy chậm hơn mô hình nhẹ trên cùng đầu vào. → Có
+• B. Đánh giá trên mẫu đại diện của workload mục tiêu là cơ sở đúng để xác nhận lựa chọn mô hình. → Có
+• C. Mô hình mạnh nhất luôn là lựa chọn đúng bất kể đặc điểm workload. → Không
+• D. Định tuyến phân tầng có thể phục vụ lưu lượng thông thường bằng mô hình nhẹ và dành mô hình nặng cho lưu lượng cần năng lực đó. → Có
+• E. Chọn mô hình dựa trên phiên bản mới công bố nhất là cơ sở đúng cho quyết định production. → Không
+Câu 38 (chọn 2)
+Trưởng nhóm kỹ thuật của Trenova Systems đánh giá hai đề xuất cải thiện workflow lập trình viên bằng công cụ có Claude hỗ trợ. Đề xuất A thêm Claude Code vào IDE để sinh và review code inline. Đề xuất B chuyển mọi yêu cầu sinh code qua một Slack bot chung, không tích hợp IDE. Hai nhận định nào đánh giá chính xác nhất theo mục tiêu cải thiện workflow?
+• A. Đề xuất B tốt hơn vì tập trung yêu cầu trên Slack tạo log audit cho mọi hoạt động sinh code.
+• B. Đề xuất B gây cản trở workflow vì bắt lập trình viên rời IDE, làm giảm mục tiêu năng suất.
+• C. Đề xuất A giảm chuyển đổi ngữ cảnh nhờ hỗ trợ AI ngay tại nơi phát triển, không cần công cụ riêng.
+• D. Đề xuất B tăng tốc workflow vì thông báo Slack tạo hàng đợi review bất đồng bộ.
+• E. Hai đề xuất tương đương vì năng lực mô hình như nhau bất kể điểm tích hợp.
+Đáp án: B, C
+Câu 39 (chọn 1)
+Một dịch vụ phân tích tài liệu xử lý hồ sơ pháp lý trung bình 80.000 token mỗi hồ sơ. Mỗi hồ sơ được luật sư truy vấn trung bình 14 lần trong một vụ việc. Kiến trúc hiện tại gửi toàn bộ hồ sơ mỗi lần truy vấn. CFO yêu cầu giảm chi phí mỗi truy vấn mà giữ chất lượng. Bộ phận bảo mật yêu cầu nội dung hồ sơ không được lưu ngoài tenancy của tổ chức. Bạn nên khuyến nghị cách tối ưu nào?
+• A. Tóm tắt mỗi hồ sơ một lần khi tiếp nhận và chạy mọi truy vấn sau trên bản tóm tắt.
+• B. Cache hồ sơ làm prefix của prompt để tái sử dụng cho 14 truy vấn mỗi vụ.
+• C. Index hồ sơ vào vector store và chỉ truy xuất đoạn liên quan mỗi truy vấn.
+• D. Chuyển sang mô hình Claude nhỏ hơn để giảm chi phí mỗi token.
+Đáp án: B
+Câu 40 (chọn 2)
+Bạn thiết kế chiến lược kiểm thử cho pipeline Claude xử lý dữ liệu tài chính nhạy cảm. Hai loại kiểm thử nào nên ưu tiên để bao quát cả an toàn khi bị tấn công và tính đúng đắn giữa các thành phần?
+• A. Kiểm thử adversarial với các trường hợp prompt injection và đầu vào sai định dạng.
+• B. Kiểm thử hồi quy trên bộ tham chiếu ổn định gồm các đầu ra đã biết là đúng.
+• C. Smoke test xác minh các luồng chính sau mỗi lần deploy.
+• D. Kiểm thử tích hợp xác minh hành vi pipeline end-to-end qua mọi thành phần.
+• E. Unit test chỉ nhắm vào logic render template prompt riêng lẻ.
+Đáp án: A, D
+Câu 41 (chọn 2)
+Nhóm platform của Trenova Systems cần giảm chi phí mỗi truy vấn và độ trễ p95 cho một pipeline Claude lưu lượng cao mà không giảm chất lượng ở use case chính. Hai tối ưu nào nhắm đồng thời cả chi phí lẫn độ trễ?
+• A. Bật prompt caching cho prefix system prompt tĩnh để giảm token đầu vào tính phí ở các lời gọi lặp lại.
+• B. Định tuyến các loại truy vấn đơn giản sang mô hình Claude nhỏ, nhanh hơn và dành mô hình đầy đủ cho trường hợp phức tạp.
+• C. Tăng max_tokens để giảm tần suất phản hồi bị cắt cụt cần gọi tiếp.
+• D. Thêm bước truy xuất nạp toàn bộ kho nguồn vào context trước khi sinh.
+• E. Mở rộng system prompt với thêm ví dụ few-shot ở mọi request.
+Đáp án: A, B
+Câu 42 (chọn 2)
+Bạn đánh giá mức tuân thủ một quy định cụ thể của một triển khai Claude. Hai bước nào phải hoàn thành TRƯỚC khi ánh xạ luồng dữ liệu của triển khai vào các điều khoản quy định?
+• A. So sánh các biện pháp kiểm soát hiện có với yêu cầu quy định để tìm lỗ hổng tuân thủ.
+• B. Xác định quy định có áp dụng hay không dựa trên loại dữ liệu, khu vực pháp lý và đối tượng.
+• C. Lên lịch khắc phục với nhóm kỹ thuật dựa trên các lỗ hổng đã ưu tiên.
+• D. Ghi lại các lỗ hổng cùng khuyến nghị khắc phục và rủi ro tồn dư để ký duyệt.
+• E. Kiểm kê công cụ tuân thủ do nhà cung cấp cung cấp và xác nhận những tính năng tuân thủ nào đang có.
+Đáp án: B, E
+Câu 43 (chọn 2)
+Một trợ lý tóm tắt nghiên cứu đã chạy sáu tháng. Một người dùng báo bản tóm tắt chứa trích dẫn bịa đặt. Hai hành động thuộc năng lực Diligence (cẩn trọng) nào bạn nên làm?
+• A. Lấy mẫu các bản tóm tắt gần đây để ước tính tần suất bịa đặt trên toàn bộ.
+• B. Tắt trợ lý ngay cho mọi người dùng mà không chẩn đoán trước.
+• C. Xem xét liệu có cơ chế kiểm soát grounding trích dẫn nào trong pipeline sinh hiện tại hay không.
+• D. Thông báo với người dùng rằng trợ lý theo thiết kế không bịa đặt.
+• E. Coi đây là trường hợp cá biệt và không điều tra thêm.
+Đáp án: A, C
+Câu 44 (chọn 2)
+Một nhóm bảo mật đánh giá hai biện pháp kiểm soát. Biện pháp A thêm allowlist công cụ gửi ra ngoài với giới hạn đích đến và review từng lời gọi. Biện pháp B chấm điểm phản hồi trên bộ đánh giá adversarial ổn định sau mỗi lần đổi phiên bản mô hình. Hai cặp loại rủi ro – biện pháp nào khớp đúng?
+• A. Biện pháp A – prompt injection từ nội dung độc hại trong dữ liệu truy xuất
+• B. Biện pháp A – chất lượng âm thầm suy giảm sau nâng cấp phiên bản mô hình
+• C. Biện pháp A – rò rỉ dữ liệu qua lời gọi công cụ ra ngoài
+• D. Biện pháp B – rò rỉ dữ liệu qua lời gọi công cụ ra ngoài
+• E. Biện pháp B – chất lượng âm thầm suy giảm sau nâng cấp phiên bản mô hình
+Đáp án: C, E
+Câu 45 (chọn 2)
+Bạn chọn mô hình cho một workload production mới và phải hoàn tất các bước đầu trước khi thử nghiệm thực tế. Hai bước nào phải hoàn thành TRƯỚC khi chạy mẫu đại diện trên mô hình ứng viên?
+• A. Chọn mô hình nhẹ nhất luôn đạt ngưỡng chất lượng trên mẫu.
+• B. Kiểm tra lại lựa chọn khi có phiên bản mô hình mới.
+• C. Chọn mô hình ứng viên dựa trên hồ sơ yêu cầu và năng lực đã biết.
+• D. Xác định ngưỡng chất lượng, mức chịu đựng độ trễ và lưu lượng dự kiến của workload.
+• E. Ký duyệt kế hoạch rollout production với nhóm platform và bảo mật.
+Đáp án: C, D
+Câu 46 (chọn 1)
+Bạn chuẩn bị runbook vận hành cho một dịch vụ dùng Claude. Nội dung nào là thiết yếu?
+• A. Chỉ tham chiếu dashboard và log, không có định nghĩa cảnh báo, bước phân loại, đường leo thang hay quy trình rollback.
+• B. Các cảnh báo thường gặp và bước phân loại (triage), đường leo thang, quy trình rollback, và tham chiếu tới dashboard và log liên quan.
+• C. Chỉ định nghĩa cảnh báo và bước phân loại, không có đường leo thang, rollback hay tham chiếu dashboard/log.
+• D. Chỉ đường leo thang và rollback, không có định nghĩa cảnh báo, triage hay dashboard.
+Đáp án: B
+Câu 47 (chọn 1)
+Bạn thiết kế buổi lấy phản hồi cho một triển khai đang thực hiện. Cấu trúc nào hỗ trợ tốt nhất phản hồi hiệu quả từ các bên liên quan?
+• A. Họp mở, không gửi trước agenda hay tài liệu, dựa vào trí nhớ người tham gia để ghi nhớ quyết định và người phụ trách.
+• B. Xác định agenda tập trung, chia sẻ tài liệu trước, ghi lại quyết định và việc cần làm bằng văn bản, xác nhận người phụ trách và thời hạn.
+• C. Phát tài liệu lúc bắt đầu buổi thay vì gửi trước, để các bên xem ngay tại chỗ.
+• D. Kết thúc buổi họp mà không ghi lại quyết định, việc cần làm, người phụ trách hay thời hạn.
+Đáp án: B
+Câu 48 (chọn 1)
+Bạn tích hợp công cụ AI vào quy trình viết tài liệu của nhóm. Nhóm muốn tài liệu sinh ra bám sát code thực tế. Cách tích hợp nào phù hợp nhất?
+• A. Sinh tài liệu từ kiến thức huấn luyện của mô hình mà không đọc code repository, chấp nhận không phản ánh hiện trạng.
+• B. Cho subagent đăng tài liệu thẳng lên trang công khai, bỏ qua quy trình review và duyệt của con người.
+• C. Cấu hình subagent đọc các file code liên quan qua công cụ filesystem và code-search, sinh tài liệu, và đưa thay đổi qua quy trình review thông thường của nhóm.
+• D. Tắt mọi công cụ filesystem và code-search để subagent không đọc được code.
+Đáp án: C
+Câu 49 (Có/Không)
+Bạn review thiết kế end-to-end của đồng nghiệp cho một nền tảng Claude dự kiến mở rộng tới hàng nghìn người dùng đồng thời. Chọn Có nếu là thực hành kiến trúc tốt, ngược lại chọn Không.
+• A. Xác thực và phân quyền chạy trước truy xuất để truy xuất có thể lọc theo danh tính. → Có
+• B. Một hàng đợi bất đồng bộ hấp thụ lưu lượng đột biến giữa tầng tiếp nhận và tầng gọi mô hình. → Có
+• C. Logic tính thuế được viết trực tiếp trong system prompt thay vì trong code. → Không
+• D. Log hội thoại chứa mã định danh nhà nước chưa che để tối đa tín hiệu cho tinh chỉnh. → Không
+Câu 50 (chọn 1)
+Bạn trình bày một quyết định kiến trúc cho nhóm người nghe hỗn hợp gồm nhà tài trợ cấp điều hành và các trưởng nhóm kỹ thuật sẽ triển khai. Chiến lược trình bày nào phục vụ tốt nhất cả hai nhóm?
+• A. Mở đầu bằng chi tiết triển khai cấp thấp cho kỹ sư và dừng ở đó, không nói về kết quả kinh doanh hay đánh đổi.
+• B. Mở đầu bằng quyết định, kết quả kinh doanh nó phục vụ và các đánh đổi chấp nhận; sau đó là lý do kỹ thuật, các phương án thay thế và tác động triển khai cho nhóm kỹ thuật.
+• C. Bỏ qua lý do, phương án thay thế và đánh đổi, chỉ thông báo quyết định.
+• D. Trình bày một mạch duy nhất, đặt trọng số ngang nhau cho kỹ thuật và kinh doanh ở mọi phần.
+Đáp án: B
+Câu 51 (chọn 1)
+Bạn chọn pattern cho một trợ lý hỏi đáp tuân thủ phải trả lời câu hỏi chính sách kèm trích dẫn tới bộ nguồn nội bộ chính thống. Ưu tiên độ trễ, chi phí và khả năng dự đoán khi audit. Pattern nào phù hợp nhất?
+• A. Augmented LLM với RAG trên kho tài liệu chính thống đã index và hiển thị trích dẫn ở mỗi câu trả lời.
+• B. Điều phối đa agent với agent lập kế hoạch, nghiên cứu và viết cho mọi truy vấn.
+• C. Vòng lặp agent thuần với công cụ duyệt web mở để lấy thông tin chính sách mới nhất, không giới hạn vào kho nội bộ.
+• D. Prompt tĩnh ghép toàn bộ kho chính sách vào mỗi request.
+Đáp án: A
+Câu 52 (chọn 1)
+Bạn là kiến trúc sư platform thiết kế trợ lý nội bộ dùng Claude phục vụ cả chuyên viên tài chính lẫn kiểm toán viên bên ngoài. Mỗi nhóm chỉ được truy cập tài liệu theo vai trò. Nên thực thi RBAC ở đâu trong pipeline?
+• A. Trong system prompt dưới dạng chỉ dẫn ngôn ngữ tự nhiên bảo Claude bỏ qua tài liệu không được phép.
+• B. Ở tầng truy xuất, trước khi bất kỳ nội dung bị giới hạn theo vai trò nào tới bước dựng prompt hoặc tới mô hình.
+• C. Không ở đâu cả; dựa vào hành vi từ chối chung của mô hình.
+• D. Sau khi sinh phản hồi, bằng cách lọc bỏ nội dung lẽ ra không được truy xuất.
+Đáp án: B
+Câu 53 (chọn 1)
+Bạn thiết kế classifier kiểm duyệt nội dung xử lý khối lượng lớn bình luận người dùng với ngân sách độ trễ mỗi tin nhắn chặt chẽ và nhãn phân loại rõ ràng. Lựa chọn mô hình nào phù hợp nhất?
+• A. Opus, vì mọi quyết định kiểm duyệt cần độ sâu suy luận tối đa.
+• B. Haiku, vì đặc tính độ trễ và chi phí phù hợp với workload phân loại khối lượng lớn cần ít suy luận.
+• C. Sonnet, vì mô hình đa dụng lớn hơn được ưu tiên ngay cả khi yêu cầu độ trễ chặt.
+• D. Sonnet bật extended thinking, vì nên áp dụng suy luận sâu cho mọi yêu cầu kiểm duyệt.
+Đáp án: B
+Câu 54 (chọn 2)
+Một kiến trúc sư Claude triển khai kiểm soát an toàn cho trợ lý tư vấn hướng khách hàng, không bao giờ được đưa khuyến nghị đầu tư thuộc diện quản lý. Hai cách triển khai guardrail nào thực thi trực tiếp nhất ràng buộc này?
+• A. Tăng temperature để tạo biến thiên, giảm khả năng đưa khuyến nghị cụ thể.
+• B. Thêm classifier đầu ra phát hiện và chặn phản hồi chứa ngôn ngữ khuyến nghị đầu tư thuộc diện quản lý.
+• C. Giới hạn độ dài phiên để giảm số truy vấn mỗi người mỗi ngày.
+• D. Ghi log mọi truy vấn vào SIEM để review tuân thủ sau.
+• E. Định nghĩa rõ các danh mục ngoài phạm vi trong system prompt với câu từ chối cố định cho yêu cầu tư vấn đầu tư.
+Đáp án: B, E
+Câu 55 (chọn 1)
+Bạn phản hồi một yêu cầu của bên liên quan bổ sung phạm vi đáng kể cho một triển khai đang thực hiện. Phản hồi nào căn chỉnh kỳ vọng tốt nhất mà vẫn tôn trọng nhu cầu thực sự của họ?
+• A. Giấu yêu cầu khỏi nhóm triển khai để tránh cuộc trao đổi khó khăn.
+• B. Từ chối thẳng, không ghi nhận nhu cầu hay đưa phương án thay thế.
+• C. Ghi nhận yêu cầu, mô tả minh bạch tác động đến phạm vi và tiến độ, và đề xuất các phương án — hoãn lại, cắt bớt phần khác, hoặc kéo dài tiến độ — để bên liên quan lựa chọn.
+• D. Nhận thêm phạm vi vào bản phát hành hiện tại mà không nói về tác động tiến độ.
+Đáp án: C
+Câu 56 (chọn 1)
+Bạn đánh giá rủi ro rò rỉ dữ liệu ở một trợ lý Claude có công cụ truy xuất tài liệu nội bộ và gọi HTTP ra ngoài. Kịch bản nào chỉ ra trực tiếp nhất rủi ro rò rỉ dữ liệu?
+• A. Công cụ HTTP trả về 200 khi trợ lý gọi một domain trong allowlist để thực hiện yêu cầu tra cứu do người dùng khởi tạo.
+• B. Người dùng hỏi một câu thông thường và nhận câu trả lời thông thường.
+• C. Nội dung độc hại trong tài liệu truy xuất ra chỉ thị mô hình gọi công cụ HTTP và gửi nội dung nhạy cảm tới URL do kẻ tấn công kiểm soát.
+• D. Công cụ truy xuất nội bộ trả về tài liệu mà người dùng được phép xem.
+Đáp án: C
+Câu 57 (chọn 2)
+Bạn xây checklist đánh giá đạo đức cho các triển khai có AI hỗ trợ. Hai mục kiểm tra nào thuộc danh sách?
+• A. Xác nhận điều khoản cấp phép của nhà cung cấp cho phép dùng mô hình trong production như kế hoạch.
+• B. Xác minh đầu ra không dựa trên khái quát hóa về con người mà dữ liệu nền không hỗ trợ.
+• C. Xác nhận các quyết định có tác động lớn vẫn do con người chịu trách nhiệm thay vì quy cho mô hình.
+• D. Chỉ đánh giá đạo đức với đầu ra vượt một ngưỡng độ tin cậy của mô hình.
+• E. Xác nhận mục tiêu độ trễ và thông lượng đạt được trên các nhóm người dùng.
+Đáp án: B, C
+Câu 58 (chọn 2)
+Bạn liệt kê đặc điểm của thiết kế guardrail vững chắc cho triển khai doanh nghiệp. Hai đặc điểm nào thuộc danh sách?
+• A. Lưu trữ log vi phạm guardrail tập trung, nhóm bảo mật review hằng quý.
+• B. Allow-list công cụ theo vai trò được thực thi ở tầng điều phối trước khi bất kỳ lời gọi công cụ nào chạy.
+• C. Kênh phản hồi người dùng đưa các lỗi guardrail được báo cáo vào backlog sản phẩm để phân loại.
+• D. Định kỳ làm mới câu chữ system prompt để ngôn ngữ từ chối luôn mới và rõ.
+• E. Bộ đánh giá có bao phủ đầu vào adversarial, kèm theo dõi hồi quy hiệu năng guardrail.
+Đáp án: B, E
+Câu 59 (chọn 1)
+Bạn tích hợp review của con người vào pipeline phân loại khối lượng lớn, nơi không thể review mọi đầu ra. Chiến lược lấy mẫu nào cân bằng tốt nhất thông lượng và giám sát chất lượng?
+• A. Không lấy mẫu, dựa hoàn toàn vào khiếu nại của người dùng.
+• B. Lấy mẫu phân tầng theo rủi ro: review mọi đầu ra độ tin cậy thấp và tác động cao, cùng một mẫu ngẫu nhiên nhỏ hơn của đầu ra thông thường độ tin cậy cao.
+• C. Lấy mẫu ngược: chỉ review đầu ra độ tin cậy cao, bỏ qua đầu ra độ tin cậy thấp và tác động cao.
+• D. Review toàn bộ mọi đầu ra bất kể độ tin cậy hay ảnh hưởng thông lượng.
+Đáp án: B
+Câu 60 (chọn 1)
+Một nhà tài trợ kinh doanh yêu cầu giải pháp AI để "cải thiện trải nghiệm khách hàng". Họ không nói được hành trình khách hàng nào đang có vấn đề, chỉ số nào phản ánh vấn đề, hay AI cần hỗ trợ quyết định nào, nhưng muốn bạn bắt đầu thiết kế từ tuần sau. Hành động thuộc năng lực Delegation (ủy thác) nào bạn nên làm trước?
+• A. Đề nghị nhà tài trợ sửa yêu cầu và nộp lại sau.
+• B. Bắt đầu làm prototype trợ lý chung chung theo yêu cầu rộng trước hạn.
+• C. Đề xuất phạm vi cố định dựa trên giả định của riêng bạn.
+• D. Điều phối một buổi khảo sát có cấu trúc để xác định quyết định đang có vấn đề và chỉ số mục tiêu.
+Đáp án: D
+Câu 61–90
+Câu 61 (chọn 2)
+Một trợ lý sơ duyệt khoản vay có 94% khuyến nghị phê duyệt trùng với quyết định của chuyên viên thẩm định (underwriter). Nhóm công bằng đã xem xét mức tương đương tỉ lệ phê duyệt giữa các nhóm được bảo vệ và báo cáo không có khác biệt đáng kể. Một thành viên hội đồng hỏi bằng chứng này đã đủ để tuyên bố trợ lý công bằng chưa. Hai phát hiện thuộc năng lực Discernment nào bạn nên báo cáo?
+• A. Tương đương tỉ lệ phê duyệt tự nó không đánh giá được mức tương đương tỉ lệ lỗi giữa các nhóm được bảo vệ.
+• B. Trùng khớp với underwriter không chứng minh được việc không có thiên lệch do chính underwriter gây ra.
+• C. Tỉ lệ trùng khớp 94% là bằng chứng đủ về sự công bằng.
+• D. Quy trình review của nhóm công bằng có lẽ đã bỏ sót ít nhất một số nhóm được bảo vệ.
+• E. Cần mẫu lớn hơn trước khi có thể đưa ra bất kỳ khẳng định công bằng nào.
+Đáp án: A, B
+Câu 62 (chọn 1)
+Bạn vận hành một trợ lý tương tác mà ràng buộc hiệu năng chính là độ trễ mỗi lượt. Chất lượng ở các lượt thông thường đã chấp nhận được. Điều chỉnh cấu hình nào cải thiện trực tiếp nhất độ trễ mà không làm giảm chất lượng quá mức?
+• A. Tắt hẳn prompt caching để luôn xử lý context mới.
+• B. Giảm độ sâu truy xuất xuống top-k đoạn mà lịch sử cho thấy đủ chứa câu trả lời, và cache phần system prompt ổn định.
+• C. Tăng độ sâu truy xuất lên tối đa để cải thiện recall bất kể độ trễ.
+• D. Chuyển mọi lượt sang mô hình nặng nhất, chấp nhận độ trễ tệ hơn.
+Đáp án: B
+Câu 63 (chọn 2)
+Bạn xây dựng quy trình phản hồi và căn chỉnh cho một triển khai có nhiều bên liên quan. Hai thực hành nào thuộc quy trình này?
+• A. Ghi hình mỗi buổi và gửi cho các bên không dự trực tiếp.
+• B. Chuyển mọi bất đồng giữa các bên lên nhà tài trợ cấp điều hành để quyết định ràng buộc.
+• C. Luân phiên người điều phối giữa các nhóm để chia sẻ quyền sở hữu quy trình.
+• D. Đặt nhịp định kỳ để xem lại kỳ vọng và giả định khi điều kiện thay đổi.
+• E. Hòa giải rõ ràng các quan điểm khác nhau thay vì che lấp tạm thời.
+Đáp án: D, E
+Câu 64 (chọn 2)
+Một kiến trúc sư review các gói tài liệu kiến trúc trước khi bàn giao pipeline Claude cho nhóm triển khai. Hai đặc điểm nào cho thấy gói tài liệu đủ để triển khai mà không cần kiến trúc sư tham gia liên tục?
+• A. Tài liệu đặc tả hợp đồng tích hợp, schema cấu hình và hình dạng đầu vào/đầu ra mong đợi cho từng thành phần.
+• B. Tài liệu có nhật ký quyết định ghi lý do cho các lựa chọn kiến trúc chính và các phương án bị loại.
+• C. Tài liệu chỉ mô tả hệ thống ở mức tổng quan, không có chi tiết thành phần.
+• D. Tài liệu có thông tin liên hệ của kiến trúc sư để hỏi khi triển khai.
+• E. Tài liệu liệt kê mọi mô hình Claude đã đánh giá nhưng không nói chọn mô hình nào và vì sao.
+Đáp án: A, B
+Câu 65 (chọn 1)
+Bạn review bản nháp system prompt của đồng nghiệp có chỉ dẫn mâu thuẫn: một phần nói không bao giờ suy đoán ngoài nguồn được cung cấp, phần khác nói hãy tự tin điền vào mọi chỗ trống. Phản hồi nào phù hợp nhất?
+• A. Thêm chỉ dẫn ưu tiên bảo mô hình tự đánh giá và áp dụng chỉ dẫn nào hợp ngữ cảnh nhất mỗi lần.
+• B. Bỏ hoặc viết lại chỉ dẫn điền chỗ trống để prompt nhất quán giới hạn mô hình vào nội dung có nguồn hỗ trợ.
+• C. Tăng temperature để tính ngẫu nhiên che đi mâu thuẫn.
+• D. Giữ cả hai và để mô hình tự quyết mỗi lần.
+Đáp án: B
+Câu 66 (chọn 1)
+Bạn so sánh các pattern cho một job phân loại tài liệu batch theo các bước cố định: trích metadata, phân loại, tóm tắt, lưu trữ. Pattern nào phù hợp nhất và vì sao?
+• A. Workflow, vì pattern agentic không hỗ trợ gọi công cụ nên không thực hiện được bước lưu trữ.
+• B. Agentic, vì khả năng lập kế hoạch mở của agent cho đầu ra có cấu trúc nhất quán hơn workflow cố định.
+• C. Agentic, vì agent luôn chính xác hơn workflow nên luôn được ưu tiên.
+• D. Workflow, vì các bước rõ ràng và chi phí token dự đoán được trên mỗi request được ưu tiên hơn sự linh hoạt.
+Đáp án: D
+Câu 67 (chọn 2) — trang đánh dấu "chưa chắc chắn"
+Một triển khai managed agent cho phân loại hồ sơ bồi thường (claims triage) đã tăng từ 6 lên 34 công cụ trong 18 tháng do các nhóm sản phẩm thêm năng lực. Độ chính xác phân loại giảm từ 91% xuống 78%, độ trễ chọn công cụ trung bình tăng 2,3 giây. Một kỹ sư junior đề xuất thêm agent định tuyến công cụ phía trước để lọc danh sách công cụ mỗi request. Hai phát hiện nào bạn nên trình bày để biện minh cho việc tách nhỏ năng lực (capability decomposition) trước khi thêm router?
+• A. Mô tả công cụ chồng lấn giữa nhiều loại hồ sơ trong bộ công cụ của agent.
+• B. Một số công cụ không được gọi trong 90 ngày lưu lượng gần nhất.
+• C. 34 công cụ phục vụ bốn miền workflow hồ sơ khác nhau trong phạm vi phân loại.
+• D. Pattern router đã được ghi trong hướng dẫn kiến trúc nội bộ.
+• E. Router đề xuất thêm một lời gọi mô hình ở mọi request.
+Đáp án: A, C
+Câu 68 (chọn 1)
+Một kiến trúc sư Claude cần đảm bảo một cờ gia cố bảo mật không thể bị bất kỳ kỹ sư nào tắt sau khi đã đặt. Phạm vi cấu hình nào thực thi đúng yêu cầu này?
+• A. Phạm vi user (~/.claude/settings.json) trên máy từng kỹ sư.
+• B. Biến môi trường chỉ định nghĩa trong pipeline CI/CD.
+• C. Cấu hình managed áp dụng tập trung và đánh dấu không thể ghi đè.
+• D. Phạm vi project (.claude/settings.json) commit vào repository.
+Đáp án: C
+Câu 69 (chọn 2)
+Một kiến trúc sư Claude audit việc phân bổ phạm vi cấu hình. Hai phát biểu nào xác định đúng cách dùng phù hợp của phạm vi user so với các phạm vi khác?
+• A. Lưu tùy chọn theme editor cá nhân đi theo kỹ sư qua mọi project.
+• B. Lưu ngôn ngữ phản hồi Claude ưa thích áp dụng cho mọi repository kỹ sư dùng.
+• C. Thực thi chính sách toàn công ty không được cá nhân ghi đè.
+• D. Định nghĩa endpoint MCP server dùng chung cho mọi người đóng góp vào một repository.
+• E. Lưu API key xác thực để không bị commit vào version control.
+Đáp án: A, B
+Câu 70 (chọn 2)
+Bạn tổng hợp các yếu tố quyết định lựa chọn giữa Model Context Protocol (MCP), tích hợp API trực tiếp và handoff agent-to-agent. Hai yếu tố nào thuộc danh sách?
+• A. Nhà cung cấp có công bố tài liệu tham chiếu chi tiết cho từng giao thức hay không.
+• B. Nhóm đã có kinh nghiệm triển khai giao thức nào trước đó hay không.
+• C. Tầng vận chuyển có hỗ trợ mã hóa khi truyền giữa các dịch vụ hay không.
+• D. Tích hợp có cần dùng được trên nhiều AI client trong hệ sinh thái hay không.
+• E. Tương tác là stateless và nhạy độ trễ, hay stateful và chạy lâu.
+Đáp án: D, E
+Câu 71 (chọn 1)
+Bạn chọn giao thức cho một lời gọi công cụ stateless, độ trễ thấp, duy nhất từ trợ lý Claude tới dịch vụ định giá nội bộ đã có HTTP API ổn định. Cơ chế tích hợp nào phù hợp nhất?
+• A. Gọi API trực tiếp tới endpoint hiện có với credential có phạm vi phù hợp.
+• B. Giao thức phiên stateful lâu dài cho một tương tác stateless một lần gọi.
+• C. Giao thức streaming tự chế đặt trên một message bus bất đồng bộ không liên quan.
+• D. Handoff agent-to-agent, thêm một agent Claude khác trước dịch vụ định giá.
+Đáp án: A
+Câu 72 (chọn 1)
+Một kiến trúc sư Claude nhận thấy sau một lần nâng cấp phiên bản mô hình, các câu trả lời có grounding bắt đầu chứa khẳng định không được tài liệu nguồn hỗ trợ. Biện pháp nào nhắm trực tiếp nhất vào kiểu lỗi này?
+• A. Giới hạn câu trả lời vào nội dung có nguồn hỗ trợ, yêu cầu trích dẫn và thêm bước xác minh.
+• B. Chấm mỗi phiên bản mô hình mới trên bộ đánh giá adversarial ổn định.
+• C. Thay API key dùng chung bằng token OAuth theo người dùng.
+• D. Coi dữ liệu truy xuất là không tin cậy và áp classifier đầu vào khi nạp.
+Đáp án: A
+Câu 73 (chọn 1)
+Bạn định nghĩa tiêu chí leo thang (escalation) cho các trường hợp mơ hồ trong workflow tự động. Bộ tiêu chí nào hỗ trợ leo thang nhất quán nhất?
+• A. Không có tiêu chí; mô hình tự quyết mỗi lượt có leo thang hay không.
+• B. Chỉ leo thang sau khi khách hàng đã liên hệ hỗ trợ để khiếu nại.
+• C. Leo thang tùy ý ai đang rảnh khi kỹ sư trực có thời gian, không có ngưỡng hay tiêu chí.
+• D. Điểm tin cậy dưới ngưỡng xác định, có thuộc nhóm quyết định tác động lớn, cờ mơ hồ do classifier nội dung bật, và yêu cầu review rõ ràng từ người dùng.
+Đáp án: D
+Câu 74 (chọn 1)
+Sau khi cập nhật template prompt, một số test case trước đây pass giờ cho đầu ra không mong đợi. Loại kiểm thử nào được thiết kế riêng để phát hiện loại lỗi này?
+• A. Kiểm thử tích hợp xác minh hành vi end-to-end qua các thành phần.
+• B. Kiểm thử adversarial dò lỗ hổng an toàn và injection.
+• C. Kiểm thử hồi quy chấm trên bộ tham chiếu ổn định gồm các hành vi đã biết là đúng.
+• D. Smoke test xác minh các luồng chính sau mỗi lần deploy.
+Đáp án: C
+Câu 75 (chọn 2)
+Một kiến trúc sư Claude tại tổ chức dịch vụ y tế định nghĩa chỉ số đánh giá cho pipeline tóm tắt lâm sàng. Pipeline phải nằm trong trần chi phí mỗi truy vấn và không bao giờ để lộ dữ liệu bệnh nhân cho vai trò không được phép. Hai chỉ số nào đáp ứng trực tiếp các yêu cầu này?
+• A. Điểm BLEU so với bộ tóm tắt tham chiếu do người gán nhãn.
+• B. Tỉ lệ thực thi RBAC đo trên bộ dữ liệu red-team.
+• C. Thông lượng tính bằng số request thành công mỗi phút.
+• D. Chi phí token mỗi truy vấn so với trần chi phí đã định.
+• E. Độ trễ p95 trên cửa sổ mẫu một tuần.
+Đáp án: B, D
+Câu 76 (chọn 1)
+Bạn chọn mức chi tiết cho một hướng dẫn triển khai. Đối tượng là nhóm delivery sẽ xây dựng hệ thống. Cấu trúc hướng dẫn nào phục vụ họ tốt nhất?
+• A. Trách nhiệm từng thành phần, hợp đồng giữa các thành phần, sequence diagram của các luồng chính, tham số cấu hình kèm giá trị mặc định, và runbook vận hành.
+• B. Chỉ trách nhiệm thành phần và hợp đồng giao tiếp, không có sequence diagram, tham số cấu hình hay runbook.
+• C. Tổng quan kiến trúc và sequence diagram, không có hợp đồng giao tiếp, bảng tham số cấu hình hay runbook.
+• D. Tổng quan kiến trúc và danh sách giới hạn, không có sơ đồ thành phần, hợp đồng, tham số hay runbook.
+Đáp án: A
+Câu 77 (chọn 1)
+Bạn xác định tối ưu có tác động lớn nhất cho một triển khai mà chi phí token chủ yếu đến từ system prompt dài lặp lại và context truy xuất lớn mỗi request. Tối ưu nào nhắm trực tiếp nhất vào yếu tố chi phí chính?
+• A. Tăng độ sâu truy xuất ở mọi request để tối đa recall — làm chi phí tệ hơn.
+• B. Thêm nội dung lặp lại vào system prompt để mô hình có thêm hướng dẫn.
+• C. Đưa system prompt dài lặp lại vào prefix có thể cache và cắt gọn context truy xuất xuống các đoạn liên quan tới từng truy vấn.
+• D. Chuyển mọi request sang mô hình nặng nhất — chi phí suy luận tăng thêm.
+Đáp án: C
+Câu 78 (chọn 1)
+Bạn định nghĩa thực hành minh bạch cho một trợ lý hướng khách hàng mà phản hồi chịu ảnh hưởng đáng kể bởi AI. Thực hành nào hỗ trợ trực tiếp nhất việc triển khai có trách nhiệm?
+• A. Trình bày sai vai trò của AI để trợ lý có vẻ đáng tin hoặc giống người hơn.
+• B. Từ chối trả lời mọi câu hỏi về cách phản hồi được tạo hay AI có tham gia không.
+• C. Công bố việc AI tham gia cho người dùng cuối theo chính sách minh bạch của tổ chức và cung cấp đường liên hệ con người được ghi rõ khi cần.
+• D. Chỉ công bố AI tham gia cho nhân viên nội bộ, giấu người dùng cuối.
+Đáp án: C
+Câu 79 (chọn 2)
+Một tổ chức kỹ thuật áp dụng Claude Code cho 200 lập trình viên. Một trưởng nhóm đề xuất cho pull request do AI tạo được bỏ qua code review chuẩn nếu thay đổi dưới 50 dòng. Hai phản đối thuộc năng lực Diligence nào bạn nên nêu?
+• A. Bỏ review loại bỏ cơ chế xác minh cần thiết cho đầu ra do AI tạo trong workflow.
+• B. Nên mở rộng năng lực review để xử lý mọi thay đổi code của nhóm.
+• C. Nên nâng ngưỡng lên 200 dòng để bao quát nhiều thay đổi hơn.
+• D. Pull request do AI tạo nên bị từ chối mặc định.
+• E. Số dòng là thước đo kém cho rủi ro thực sự mà một thay đổi code mang lại.
+Đáp án: A, E
+Câu 80 (chọn 1)
+Bạn định nghĩa SLA cho một trợ lý Claude. Định nghĩa SLA nào có ý nghĩa vận hành nhất?
+• A. Mục tiêu gắn với cảm nhận như "nhóm cảm thấy hài lòng", không đo khách quan được.
+• B. Mục tiêu đo được với chỉ số, ngưỡng, cửa sổ đánh giá và hậu quả khi vi phạm — ví dụ "độ trễ p95 mỗi request dưới 800 ms trong cửa sổ 28 ngày".
+• C. Cam kết định tính như "hệ thống sẽ nhanh và tin cậy", không có chỉ số hay ngưỡng.
+• D. Mục tiêu có chỉ số và ngưỡng nhưng thiếu cửa sổ đánh giá và hậu quả vi phạm.
+Đáp án: B
+Câu 81 (chọn 2)
+Một kiến trúc sư Claude thiết kế pipeline tuân thủ HIPAA xử lý hồ sơ bệnh nhân. Hai quyết định thiết kế nào hỗ trợ trực tiếp yêu cầu tuân thủ HIPAA?
+• A. Đặt max_tokens thấp để giảm lượng văn bản sinh ra mỗi request.
+• B. Chọn mô hình Claude mạnh nhất để tối đa độ chính xác chẩn đoán.
+• C. Thực thi RBAC để PHI chỉ truy xuất được bởi nhân sự được ủy quyền.
+• D. Đảm bảo dữ liệu bệnh nhân không bao giờ nằm trong vòng phản hồi huấn luyện gửi tới nhà cung cấp mô hình khi chưa có BAA.
+• E. Dùng phản hồi streaming để giảm độ trễ cảm nhận cho người dùng lâm sàng.
+Đáp án: C, D
+Câu 82 (chọn 2) — trang đánh dấu "chưa chắc chắn"
+Bạn thiết kế workflow xác thực có con người tham gia (human-in-the-loop) cho một triển khai Claude mới và phải hoàn tất các bước thiết kế trước khi chạy thí điểm trên một phần lưu lượng đại diện. Hai bước nào phải hoàn thành TRƯỚC khi chạy thí điểm?
+• A. Xác định chiến lược lấy mẫu và tiêu chí leo thang tại từng điểm giám sát trong pipeline.
+• B. Lặp lại thiết kế workflow dựa trên phát hiện thí điểm trước khi rollout rộng.
+• C. Đào tạo đội ngũ reviewer theo vai trò về tiêu chí kiểm tra và quy trình leo thang.
+• D. Ghi tài liệu workflow với tiêu chí kiểm tra, đường leo thang và SLA cho từng bước.
+• E. Xác định các điểm quyết định trong pipeline cần con người giám sát theo mức tác động và khả năng đảo ngược.
+Đáp án: A, E
+Câu 83 (chọn 2)
+Bạn tổng hợp thực hành thiết lập nhóm cho đợt rollout Claude Code toàn tổ chức kỹ thuật. Hai thực hành nào thuộc danh sách?
+• A. Dùng phạm vi project cho MCP server và quy tắc quyền dùng chung của nhóm, đặt dưới version control.
+• B. Áp dụng cấu hình managed tập trung cho các thiết lập bảo mật quan trọng không được cá nhân ghi đè.
+• C. Dùng phạm vi local cho quy tắc quyền bảo mật quan trọng để mỗi kỹ sư tự điều chỉnh.
+• D. Dùng phạm vi user cho MCP server dùng chung để mọi kỹ sư có quyền truy cập nhất quán.
+• E. Dùng phạm vi project cho tùy chọn editor cá nhân.
+Đáp án: A, B
+Câu 84 (chọn 1)
+Bạn review cấu hình của một agent hỗ trợ khách hàng. Mỗi công cụ ứng viên thuộc một trong bốn nhóm: (1) cần thiết để hoàn thành nhiệm vụ đã định, (2) dùng thường xuyên và giảm việc chuyển giao (handoff), (3) thỉnh thoảng hữu ích cho việc không liên quan, (4) có thể hữu ích trong tương lai (suy đoán). Những nhóm nào thường nên giữ lại?
+• A. Chỉ nhóm 3, vì công cụ thỉnh thoảng hữu ích cho việc không liên quan giúp bao quát rộng hơn.
+• B. Chỉ nhóm 4, vì công cụ tiềm năng tương lai linh hoạt nhất.
+• C. Chỉ nhóm 1 và 2, vì chúng gắn với nhiệm vụ đã định và các handoff thường xuyên của agent.
+• D. Cả bốn nhóm, vì quyền truy cập công cụ rộng hơn luôn tốt hơn.
+Đáp án: C
+Câu 85 (chọn 1)
+Bạn ghi lại một quyết định kiến trúc để hỗ trợ audit và onboarding sau này. Tài liệu nào phù hợp nhất?
+• A. Một bộ slide trong thư mục trình bày, không kèm lý do bằng văn bản.
+• B. Một comment trong một file code chứa ý kiến của một kỹ sư.
+• C. Một Architecture Decision Record (ADR) nêu bối cảnh, quyết định, các phương án đã cân nhắc, hệ quả, ngày và tác giả.
+• D. Một ghi chú miệng trong cuộc trò chuyện ngoài hành lang, không có văn bản.
+Đáp án: C
+Câu 86 (chọn 1)
+Trong một buổi review kiến trúc, nhóm bảo mật xác định rủi ro nội dung độc hại chèn vào tài liệu truy xuất có thể thao túng hành vi mô hình. Biện pháp nào xử lý trực tiếp nhất mối đe dọa này?
+• A. Coi mọi nội dung truy xuất là đầu vào không tin cậy và áp dụng classifier đầu vào cùng xác thực đầu ra.
+• B. Yêu cầu trích dẫn cho mỗi khẳng định và giới hạn câu trả lời vào nội dung có nguồn.
+• C. Giới hạn lời gọi công cụ ra ngoài vào allowlist đích đã duyệt.
+• D. Chấm đầu ra trên bộ đánh giá adversarial ổn định mỗi lần đổi phiên bản mô hình.
+Đáp án: A
+Câu 87 (chọn 1)
+Bạn đánh giá một bộ dữ liệu đánh giá dùng để chấm công cụ hỗ trợ tuyển dụng dựa trên Claude. Bộ này lấy từ một khu vực địa lý và một khoảng thâm niên. Phản hồi nào phù hợp nhất?
+• A. Bỏ toàn bộ đánh giá định lượng và thay bằng cảm nhận định tính từ một nhóm nhỏ chọn tiện.
+• B. Mở rộng bộ đánh giá để bao phủ các khu vực địa lý và khoảng thâm niên mà công cụ sẽ phục vụ, và chấm lại hệ thống trên bộ mở rộng trước khi phát hành rộng.
+• C. Thu hẹp bộ đánh giá hơn nữa xuống một nhóm nhân khẩu học duy nhất để dễ diễn giải.
+• D. Tiếp tục dùng bộ hẹp vì điểm benchmark trên đó đã cao.
+Đáp án: B
+Câu 88 (chọn 1)
+Bạn phải trình bày khuyến nghị kiến trúc triển khai trợ lý review hợp đồng dùng Claude cho ban chỉ đạo gồm CFO, tổng cố vấn pháp lý và CIO. Mỗi người quan tâm khía cạnh khác nhau. Bạn nên cấu trúc tài liệu khuyến nghị thế nào?
+• A. Mở đầu bằng sơ đồ kiến trúc kỹ thuật và danh sách đầy đủ thành phần.
+• B. Mở đầu bằng dự báo chi phí chi tiết nhiều năm trước phần lý do.
+• C. Trình bày một mạch dày đặc giống nhau, không phân biệt theo từng bên.
+• D. Mở đầu bằng quyết định kiến trúc, sau đó giải quyết trực tiếp mối quan tâm chính của từng bên.
+Đáp án: D
+Câu 89 (chọn 2)
+Bạn tổng hợp bộ công cụ chẩn đoán cho sự cố vận hành Claude Code. Hai hành động chẩn đoán nào thuộc bộ công cụ?
+• A. Tăng temperature để sự cố chập chờn xuất hiện thường xuyên hơn.
+• B. Mở ticket với bộ phận hỗ trợ của nhà cung cấp trước khi tái hiện hay thu thập bằng chứng.
+• C. Tái hiện sự cố bằng một trường hợp tối giản, cô lập từng biến một.
+• D. Rollback ngay về phiên bản Claude Code trước để xác nhận có phải do phiên bản.
+• E. Liệt kê các MCP server đã cấu hình và kiểm tra trạng thái server để tìm lỗi kết nối.
+Đáp án: C, E
+Câu 90 (chọn 1)
+Một kiến trúc sư Claude review báo cáo hiệu năng sau triển khai của hệ thống tóm tắt tài liệu pháp lý có AI hỗ trợ. Báo cáo gồm: (1) Thời gian tóm tắt trung bình giảm từ 47 phút xuống 6 phút mỗi tài liệu. (2) Luật sư cộng sự dành ít thời gian cho tóm tắt hơn, nhưng tổng sản lượng giờ tính phí chưa thay đổi đo được. (3) Chi phí hạ tầng tăng 22% do logic retry dư thừa tạo thêm lời gọi API. (4) Một số bản tóm tắt cần luật sư sửa, thêm trung bình 8 phút review mỗi tài liệu. Phân tích nào gán đúng mỗi quan sát vào trụ cột giá trị kinh doanh?
+• A. (1) và (2) đều là cải thiện hiệu quả; (3) là vấn đề chi phí giải pháp; (4) là vấn đề SLA hiệu năng.
+• B. (1) là kết quả chuyển đổi; (2) là cải thiện hiệu quả; (3) là suy giảm SLA hiệu năng; (4) là vấn đề chi phí giải pháp.
+• C. (1) và (4) cùng cho thấy SLA hiệu năng cải thiện ròng; (2) là khoảng trống chuyển đổi; (3) là thất thoát năng suất do thiết kế quá mức.
+• D. (1) là cải thiện hiệu quả; (2) cho thấy năng suất chưa được hiện thực hóa; (3) là vấn đề chi phí giải pháp; (4) là tổn thất hiệu quả bù trừ một phần cho (1).
+Đáp án: D
+Câu 91–120
+Câu 91 (chọn 1)
+Bạn hỗ trợ một kỹ sư có MCP server mới thêm không xuất hiện trong phiên Claude Code. Bước chẩn đoán nào nên thử đầu tiên?
+• A. Tắt mọi MCP server để cô lập vấn đề, mất toàn bộ quyền truy cập công cụ.
+• B. Chuyển cả nhóm sang một dòng sản phẩm Claude khác, bỏ cấu hình hiện tại.
+• C. Xác minh MCP server đã được đăng ký bằng lệnh liệt kê, rồi kết nối lại phiên nếu cần, vì thay đổi cấu hình thường cần khởi động lại mới có hiệu lực.
+• D. Cài lại hệ điều hành từ đầu, xóa mọi cấu hình cục bộ.
+Đáp án: C
+Câu 92 (chọn 1)
+Bạn là kiến trúc sư giải pháp thiết kế trợ lý Claude có quyền dùng 60 công cụ nội bộ thuộc nhiều miền nghiệp vụ. Tải mọi định nghĩa công cụ ở mỗi request làm tăng token và thời gian phản hồi đầu tiên. Pattern nào giải quyết tốt nhất mà không hy sinh độ rộng năng lực?
+• A. Khám phá công cụ dần dần (progressive tool discovery): chỉ đưa ra một tập con ban đầu được chọn lọc, các công cụ khác được tải khi cần theo tác vụ.
+• B. Dùng một lời gọi mô hình riêng để tóm tắt cả 60 định nghĩa công cụ trước mỗi lượt.
+• C. Tăng độ dài context tối đa và vẫn tải cả 60 định nghĩa mỗi request.
+• D. Cố định 5 công cụ mỗi request bất kể có liên quan tới tác vụ hay không.
+Đáp án: A
+Câu 93 (chọn 2)
+Nhóm tuân thủ của một công ty đã duyệt một Claude Skill tạo bản tóm tắt đầu tư gửi khách hàng. Skill chứa các tuyên bố miễn trừ bắt buộc và danh sách ngôn ngữ bị cấm. Một PM hỏi có cần thêm guardrail ở tầng ứng dụng không hay Skill là đủ. Hai trách nhiệm guardrail nào nên giữ ở tầng ứng dụng thay vì trong Skill?
+• A. Ghi log mọi bản tóm tắt được tạo vào audit trail tuân thủ của công ty để lưu trữ.
+• B. Xác minh người dùng yêu cầu có được phép tạo bản tóm tắt đầu tư hay không.
+• C. Định dạng các phần đầu ra theo hướng dẫn phong cách chuẩn của công ty.
+• D. Áp dụng mẫu tuyên bố miễn trừ đã chuẩn hóa toàn công ty.
+• E. Áp dụng danh sách ngôn ngữ bị cấm do nhóm tuân thủ duy trì.
+Đáp án: A, B
+Câu 94 (chọn 1)
+Bạn hỗ trợ một triển khai tại EU có nghĩa vụ GDPR. Tổ hợp biện pháp nào hỗ trợ tốt nhất tư thế GDPR?
+• A. Triển khai tier Enterprise với Phụ lục Xử lý Dữ liệu (DPA) đã ký, cấu hình lưu giữ dữ liệu xác định, che dữ liệu cá nhân không cần cho tác vụ, và quy trình xử lý quyền của chủ thể dữ liệu được ghi rõ.
+• B. Tắt mọi cấu hình lưu giữ, kiểm soát che dữ liệu và xử lý quyền chủ thể dữ liệu để đơn giản hóa.
+• C. Dùng tài khoản Claude cá nhân để xử lý dữ liệu cá nhân EU quy mô lớn, không có DPA.
+• D. Dán toàn bộ dữ liệu cá nhân EU vào mọi prompt để "Claude có đủ ngữ cảnh", bỏ qua giới hạn mục đích và tối thiểu hóa dữ liệu.
+Đáp án: A
+Câu 95 (chọn 2)
+Bạn review việc gắn instrumentation trong một hệ thống đa agent. Hai phát hiện nào là lỗ hổng quan sát (observability) thực sự?
+• A. Trace span cho mỗi bước agent được xuất sang backend distributed tracing dùng chung.
+• B. Độ trễ và lượng token trên mọi span được gửi vào pipeline metrics trung tâm.
+• C. Payload và kết quả lời gọi công cụ được ghi lại, có che các trường nhạy cảm đã biết.
+• D. Danh tính và phiên bản mô hình ở mỗi lượt không được ghi cùng dữ liệu của lượt.
+• E. Mã tương quan (correlation ID) theo request không được truyền qua các lời gọi agent và công cụ.
+Đáp án: D, E
+Câu 96 (chọn 1)
+Khi truyền đạt một quyết định kiến trúc cho người review bảo mật và tuân thủ, bộ nội dung nào khớp nhất với mối quan tâm chính của họ?
+• A. Lịch giao tính năng, phụ thuộc roadmap và ranh giới phạm vi cho PM.
+• B. Tiến độ triển khai, giao diện thành phần và trình tự deploy cho nhóm kỹ thuật.
+• C. Mô hình mối đe dọa (threat model), ánh xạ biện pháp kiểm soát, tiêu chí chấp nhận rủi ro tồn dư và khả năng truy vết audit.
+• D. Lý do quyết định, kết quả kinh doanh và tóm tắt rủi ro tổng quan cho lãnh đạo.
+Đáp án: C
+Câu 97 (chọn 1)
+Bạn xác định khi nào nên tạo subagent cho project thay vì dùng năng lực chung của Claude Code. Kịch bản nào biện minh trực tiếp nhất cho một subagent riêng?
+• A. Nhóm có một tác vụ chuyên biệt lặp lại, như review schema cơ sở dữ liệu, cần system prompt tập trung, quyền công cụ hẹp và lựa chọn mô hình cụ thể qua nhiều phiên.
+• B. Nhóm có một câu hỏi ad hoc một lần, không lặp lại.
+• C. Nhóm không có tác vụ chuyên biệt lặp lại và chỉ dùng Claude Code cho việc chung chung.
+• D. Nhóm muốn mọi tương tác dùng cùng một system prompt chung, không chuyên biệt hóa.
+Đáp án: A
+Câu 98 (chọn 1)
+Bạn xác định các tín hiệu cho thấy một triển khai nên quay lại giai đoạn thiết kế thay vì tiếp tục cải tiến tại chỗ. Tín hiệu nào chỉ ra trực tiếp nhất cần một chu kỳ thiết kế mới?
+• A. Cần sửa nhỏ một chuỗi văn bản trên giao diện khách hàng.
+• B. Cần điều chỉnh nhỏ ngưỡng cảnh báo dashboard để giảm báo động giả.
+• C. Cần làm rõ một bước trong runbook để hướng dẫn trực chính xác hơn.
+• D. Kiến trúc hiện tại không thể đáp ứng yêu cầu mới nếu không thay đổi trách nhiệm thành phần hoặc các hợp đồng cốt lõi.
+Đáp án: D
+Câu 99 (chọn 2)
+Bạn triển khai giám sát cho một hệ thống Claude và phải hoàn tất các bước đặc tả trước khi gắn instrumentation. Hai bước nào phải hoàn thành TRƯỚC khi gắn instrumentation để phát metrics và trace?
+• A. Xác định các metrics và lát cắt (slice) sẽ giám sát trên lưu lượng thông thường và adversarial.
+• B. Tinh chỉnh ngưỡng cảnh báo dựa trên phân phối trạng thái bình thường quan sát được.
+• C. Xác định các SLO và error budget mà hệ thống phải đáp ứng.
+• D. Xây dashboard hiển thị metrics theo lát cắt với nhịp vận hành của nhóm.
+• E. Ghi tài liệu dashboard, cảnh báo và runbook cho ca trực.
+Đáp án: A, C
+Câu 100 (chọn 2)
+Bạn tích hợp Claude Code vào workflow của nhóm và phải hoàn tất các bước thiết kế và cấu hình trước khi thí điểm với một nhóm nhỏ. Hai bước nào phải hoàn thành TRƯỚC khi thí điểm?
+• A. Ghi tài liệu workflow tích hợp với tiêu chí chuyển giao, ranh giới quyền và runbook trực.
+• B. Xác định các bước workflow nơi công cụ AI tạo giá trị và nơi quyền quyết định phải thuộc về con người.
+• C. Đàm phán thay đổi workflow với các nhóm bị ảnh hưởng và xin ký duyệt chính thức từ từng quản lý.
+• D. Lặp lại workflow dựa trên phát hiện thí điểm trước khi rollout rộng.
+• E. Cấu hình MCP server phạm vi project, quyền, subagent và context project lưu bền.
+Đáp án: B, E
+Câu 101 (chọn 1)
+Bạn chuẩn bị một triển khai đủ điều kiện HIPAA cho khách hàng y tế. Cấu hình nào hỗ trợ tuân thủ HIPAA bằng các công cụ Anthropic cung cấp?
+• A. Claude Free không có phụ lục hợp đồng, vì sản phẩm tiêu dùng đáp ứng HIPAA sẵn.
+• B. Claude Enterprise với Business Associate Agreement (BAA) đã ký, bật Zero Data Retention và cấu hình audit logging để theo dõi tuân thủ.
+• C. Tắt mọi audit logging để không ghi PHI, cho rằng không có log là đủ mà không cần BAA.
+• D. Tài khoản Claude cá nhân do từng bác sĩ tự dùng cho tác vụ liên quan PHI, không BAA, không ZDR, không audit log.
+Đáp án: B
+Câu 102 (chọn 2)
+Bạn liệt kê đặc điểm của việc truyền đạt quyết định kiến trúc tốt. Hai đặc điểm nào thuộc danh sách?
+• A. Có người sở hữu và nhịp review để xem lại quyết định khi điều kiện hoặc giả định thay đổi.
+• B. Phân phối tới một diễn đàn review thường trực với lãnh đạo kỹ thuật cấp cao bắt buộc tham dự.
+• C. Bỏ qua các phương án bị loại để tài liệu ngắn gọn.
+• D. Các phương án đã cân nhắc cùng tiêu chí dùng để đánh giá từng phương án.
+• E. Dùng template thống nhất trong nhóm để chuẩn hóa hình thức trình bày.
+Đáp án: A, D
+Câu 103 (chọn 1)
+Bạn tích hợp Claude Code vào một workflow chạy trên cơ sở dữ liệu production. Thiết kế guardrail nào bảo toàn an toàn trực tiếp nhất cho các thao tác sửa dữ liệu?
+• A. Cho Claude Code ghi thẳng vào DB production, không giới hạn subagent, không credential chỉ đọc, không xác nhận của con người.
+• B. Cấu hình MCP server DB với credential toàn quyền và cho mọi thao tác chạy không cần xác nhận.
+• C. Tắt mọi logging và audit thao tác DB qua MCP server để giảm cảnh báo nhiễu.
+• D. Cấu hình MCP server DB với credential chỉ đọc mặc định, giới hạn danh sách công cụ của subagent ở thao tác chỉ đọc, và yêu cầu con người xác nhận rõ ràng cho mọi thao tác sửa dữ liệu.
+Đáp án: D
+Câu 104 (chọn 2)
+Bạn xây pipeline đánh giá cho một triển khai Claude và phải hoàn tất các bước đặc tả trước khi chạy triển khai trên bộ dữ liệu. Hai bước nào phải hoàn thành TRƯỚC khi chạy trên bộ dữ liệu đánh giá?
+• A. Đăng metrics tổng hợp lên dashboard và chặn phát hành theo ngưỡng.
+• B. Tuyển chọn và gán nhãn bộ dữ liệu đánh giá khớp với các lát cắt đã định nghĩa.
+• C. Xem xét các ca lỗi với chuyên gia nghiệp vụ để tinh chỉnh rubric chấm điểm.
+• D. Xác định metrics và lát cắt mà framework sẽ báo cáo trên các trường hợp đại diện, biên và adversarial.
+• E. Chấm đầu ra so với nhãn tham chiếu và tính metrics tổng hợp.
+Đáp án: B, D
+Câu 105 (chọn 2)
+Bạn rollout cấu hình Claude Code chuẩn hóa cho một nhóm kỹ thuật và phải hoàn tất các bước lập kế hoạch trước khi thí điểm. Hai bước nào phải hoàn thành TRƯỚC khi thí điểm với một nhóm nhỏ kỹ sư?
+• A. Xác định baseline phạm vi project gồm MCP server, quy tắc quyền và subagent.
+• B. Đào tạo bắt buộc mọi kỹ sư trong tổ chức về cấu hình mới.
+• C. Rollout cấu hình đã ổn định cho các nhóm khác kèm tài liệu và kênh hỗ trợ.
+• D. Xác định workflow của nhóm, ranh giới bảo mật, và quyết định nào thuộc cấu hình managed so với phạm vi project.
+• E. Lặp lại cấu hình dựa trên phát hiện thí điểm và ổn định baseline trước khi rollout rộng.
+Đáp án: A, D
+Câu 106 (chọn 1)
+Một tổ chức y tế đánh giá hai kiến trúc AI dùng Claude cho trợ lý ghi chép lâm sàng. Kiến trúc X cho điểm chất lượng cao hơn nhưng tốn 0,18 USD mỗi phiên và trung bình 4,2 giây mỗi phản hồi. Kiến trúc Y điểm chất lượng thấp hơn một chút nhưng tốn 0,09 USD mỗi phiên và trung bình 2,1 giây. SLA yêu cầu phản hồi dưới 3 giây, khối lượng dự kiến 2 triệu phiên/năm. Cách đánh giá nào áp dụng đúng phân tích trụ cột giá trị kinh doanh?
+• A. Chọn Y chỉ vì giảm 50% chi phí, vì chi phí giải pháp là trụ cột quan trọng nhất trong môi trường y tế hạn chế ngân sách.
+• B. Chọn X vì chất lượng cao xứng đáng chi phí, khoảng hở SLA có thể xử lý bằng tối ưu hạ tầng sau.
+• C. Loại X vì không đạt SLA, rồi đánh giá Y theo trụ cột hiệu quả và chi phí giải pháp bằng cách tính chênh lệch chi phí hằng năm và xem khoảng chênh chất lượng có ảnh hưởng đáng kể đến năng suất workflow lâm sàng không.
+• D. Đề xuất mô hình lai: X cho ca phức tạp, Y cho ca thông thường, không cần phân tích thêm.
+Đáp án: C
+Câu 107 (chọn 1)
+Bạn giải thích thứ tự ưu tiên của các phạm vi cấu hình Claude Code cho nhóm. Thứ tự nào, từ cao xuống thấp, là đúng?
+• A. Local > managed > user > tham số dòng lệnh > project
+• B. Project > user > managed > local > tham số dòng lệnh
+• C. Managed > tham số dòng lệnh > local > project > user
+• D. User > project > local > tham số dòng lệnh > managed
+Đáp án: C
+Câu 108 (chọn 2)
+Một kiến trúc sư Claude dẫn dắt giai đoạn khảo sát cho giải pháp chăm sóc khách hàng dùng AI mới. Hai hoạt động nào đặc trưng cho khảo sát có cấu trúc và thu thập yêu cầu?
+• A. Tổ chức workshop với các bên liên quan để làm rõ ràng buộc về độ trễ, độ chính xác và tuân thủ trước khi xác định phạm vi.
+• B. Chọn tier mô hình dựa trên kinh nghiệm dự án trước của kiến trúc sư trước khi có ý kiến các bên.
+• C. Tạo prototype ban đầu và lặp lại theo phản ứng người dùng thay vì yêu cầu bằng văn bản.
+• D. Ghi lại tiêu chí thành công và ngưỡng thất bại rõ ràng làm điều kiện để lên production.
+• E. Hoãn ghi lại ràng buộc đến giai đoạn thiết kế tích hợp để tránh phình phạm vi.
+Đáp án: A, D
+Câu 109 (phân loại)
+Phân loại các chiến thuật quản lý token theo vị trí áp dụng trong vòng đời request: "Chuẩn bị đầu vào (Input Preparation)", "Dựng prompt (Prompt Construction)" hoặc "Xử lý đầu ra (Output Handling)".
+• A. Lưu đầu ra đã xác thực để dùng phía sau và audit → Xử lý đầu ra
+• B. Sắp xếp các phần prompt để nội dung có thể cache đứng trước nội dung theo từng request → Dựng prompt
+• C. Tóm tắt lịch sử hội thoại khi không còn cần toàn bộ → Chuẩn bị đầu vào
+• D. Xác thực đầu ra có cấu trúc của mô hình theo schema mong đợi → Xử lý đầu ra
+• E. Đưa nội dung lặp lại ổn định vào prefix có thể cache ở đầu prompt → Dựng prompt
+• F. Cắt gọn đoạn truy xuất xuống phần liên quan tới câu hỏi → Chuẩn bị đầu vào
+Câu 110 (chọn 1)
+Nhóm hỗ trợ khách hàng đề xuất giao quyết định hoàn tiền cho workflow do Claude điều khiển, không có con người review với khoản dưới 50 USD. Lý do: khoản nhỏ rủi ro thấp và review sẽ xóa mất lợi ích hiệu quả. Nguyên tắc năng lực Delegation nào nên dẫn dắt phản hồi của bạn?
+• A. Ủy thác luôn phải có con người review mọi quyết định.
+• B. Phạm vi ủy thác nên phản ánh loại rủi ro liên quan, không chỉ quy mô giao dịch.
+• C. Phạm vi ủy thác nên được đặt chủ yếu để tối đa hóa hiệu quả.
+• D. Tránh hoàn toàn việc ủy thác ở bất kỳ chỗ nào có giao dịch tài chính.
+Đáp án: B
+Câu 111 (chọn 1)
+Bạn xác định sự kém hiệu quả trong một workflow Claude Code, nơi mỗi kỹ sư phải giải thích lại quy ước và kiến trúc project ở mỗi phiên. Điều chỉnh nào loại bỏ trực tiếp nhất sự kém hiệu quả này?
+• A. Cấm dùng Claude Code trên project để tránh chi phí khởi tạo phiên.
+• B. Ghi quy ước và kiến trúc project vào file CLAUDE.md phạm vi project (hoặc file context project lưu bền tương đương) commit vào repository, để mỗi phiên tự động tải.
+• C. Bảo mỗi kỹ sư gõ lại quy ước nhanh hơn ở đầu mỗi phiên.
+• D. Xóa mọi quy ước và chuẩn kiến trúc đã ghi để không còn gì phải giải thích.
+Đáp án: B
+Câu 112 (chọn 2)
+Nhóm tuân thủ đã soạn một quy trình công bố thông tin theo quy định phải áp dụng giống hệt nhau cho các workflow chăm sóc khách hàng, bán hàng và onboarding. Hai quyết định thiết kế nào bạn nên đưa vào?
+• A. Đóng gói quy trình thành một Claude Skill do nhóm tuân thủ trực tiếp sở hữu.
+• B. Nhúng nội dung quy trình vào system prompt của từng workflow khi tích hợp.
+• C. Lưu quy trình trong một kho truy xuất chung mà mỗi workflow truy cập độc lập.
+• D. Để mỗi nhóm workflow tự viết lại quy trình theo ngữ cảnh riêng.
+• E. Tham chiếu cùng một Claude Skill từ cả ba tích hợp workflow.
+Đáp án: A, E
+Câu 113 (chọn 2)
+Bạn tổng hợp các thực hành duy trì tính liên tục xuyên suốt vòng đời triển khai. Hai thực hành nào thuộc danh sách?
+• A. Duy trì danh sách các bên liên quan và thông báo cho họ ở mỗi lần chuyển giai đoạn.
+• B. Mang khung đánh giá và bộ tham chiếu qua các vòng lặp thay vì xây lại mỗi lần.
+• C. Lưu trữ dài hạn mọi sản phẩm bàn giao của từng giai đoạn.
+• D. Ghi lại bài học kinh nghiệm cuối mỗi giai đoạn và dùng làm đầu vào cho giai đoạn sau.
+• E. Khóa các quyết định ở giai đoạn đầu để không xem lại khi sang giai đoạn sau.
+Đáp án: B, D
+Câu 114 (chọn 1)
+Bạn so sánh hai cấu hình cho trợ lý hỏi đáp tuân thủ nội bộ. Cấu hình X giảm top-k truy xuất và dùng mô hình nhẹ hơn, giảm độ trễ p95 38% nhưng làm giảm 2% điểm benchmark độ chính xác. Cấu hình Y giữ top-k và mô hình nặng hiện tại, độ trễ và độ chính xác không đổi. Ưu tiên đã nêu: độ chính xác trước, độ trễ sau. Nên khuyến nghị cấu hình nào?
+• A. X, vì giảm 2% nằm trong biến thiên benchmark bình thường.
+• B. Y, vì ưu tiên đã nêu là độ chính xác trước, và X làm giảm độ chính xác đo được.
+• C. X, vì độ trễ thấp nói chung quan trọng hơn độ chính xác.
+• D. X, vì cải thiện 38% độ trễ lớn hơn 2% độ chính xác theo quy tắc chung.
+Đáp án: B
+Câu 115 (hotspot — có hình ảnh trên trang)
+Phân loại các chiến thuật quản lý token theo vị trí áp dụng trong vòng đời request: "Chuẩn bị đầu vào", "Dựng prompt" hoặc "Xử lý đầu ra". Danh sách 6 chiến thuật nằm trong hình; đáp án trùng với câu 109.
+• A. Xử lý đầu ra | Dựng prompt | Chuẩn bị đầu vào | Xử lý đầu ra | Dựng prompt | Chuẩn bị đầu vào
+• B. Dựng prompt | Chuẩn bị đầu vào | Xử lý đầu ra | Xử lý đầu ra | Dựng prompt | Chuẩn bị đầu vào
+• C. Xử lý đầu ra | Chuẩn bị đầu vào | Dựng prompt | Chuẩn bị đầu vào | Dựng prompt | Xử lý đầu ra
+• D. Chuẩn bị đầu vào | Dựng prompt | Chuẩn bị đầu vào | Xử lý đầu ra | Xử lý đầu ra | Dựng prompt
+Đáp án: A
+Câu 116 (chọn 1)
+Bạn review bản nháp system prompt của đồng nghiệp có chỉ dẫn mâu thuẫn: một phần nói không bao giờ suy đoán ngoài nguồn, phần khác nói tự tin điền vào chỗ trống. Phản hồi nào phù hợp nhất? (Tương tự câu 65, khác thứ tự đáp án.)
+• A. Thêm chỉ dẫn thứ tự ưu tiên bảo mô hình tự chọn chỉ dẫn hợp ngữ cảnh nhất mỗi lần.
+• B. Tăng temperature để tính ngẫu nhiên che đi mâu thuẫn.
+• C. Giải quyết mâu thuẫn bằng cách bỏ hoặc viết lại chỉ dẫn điền chỗ trống để prompt nhất quán giới hạn mô hình vào nội dung có nguồn.
+• D. Giữ cả hai chỉ dẫn và để mô hình tự chọn, chấp nhận hành vi không nhất quán.
+Đáp án: C
+Câu 117 (hotspot — có hình ảnh trên trang)
+Phân loại các chiến lược chunking theo loại kho dữ liệu phù hợp nhất: "Tài liệu dài có cấu trúc", "Bản ghi ngắn không đồng nhất" hoặc "Code/đặc tả phân cấp". Danh sách 6 chiến lược nằm trong hình; đáp án trùng với câu 22.
+• A. Code/đặc tả phân cấp | Code/đặc tả phân cấp | Bản ghi ngắn không đồng nhất | Tài liệu dài có cấu trúc | Bản ghi ngắn không đồng nhất | Tài liệu dài có cấu trúc
+• B. Tài liệu dài có cấu trúc | Code/đặc tả phân cấp | Bản ghi ngắn không đồng nhất | Bản ghi ngắn không đồng nhất | Tài liệu dài có cấu trúc | Code/đặc tả phân cấp
+• C. Code/đặc tả phân cấp | Tài liệu dài có cấu trúc | Bản ghi ngắn không đồng nhất | Tài liệu dài có cấu trúc | Code/đặc tả phân cấp | Bản ghi ngắn không đồng nhất
+• D. Bản ghi ngắn không đồng nhất | Code/đặc tả phân cấp | Tài liệu dài có cấu trúc | Code/đặc tả phân cấp | Bản ghi ngắn không đồng nhất | Tài liệu dài có cấu trúc
+Đáp án: A
+Câu 118 (chọn 1)
+Bạn thiết kế prompt cho một classifier phân loại ticket với 30 danh mục rõ ràng và mô tả danh mục có sẵn trong prompt. Kỹ thuật nào phù hợp nhất làm điểm khởi đầu?
+• A. Prompt yêu cầu mô hình tự tạo danh mục mới khi danh mục có sẵn không phù hợp.
+• B. Prompt chain-of-thought cho một quyết định định tuyến không cần suy luận nhiều bước.
+• C. Prompt zero-shot nêu rõ các danh mục kèm mô tả và định dạng đầu ra yêu cầu.
+• D. Prompt không có mô tả danh mục, để mô hình tự suy ra tập danh mục.
+Đáp án: C
+Câu 119 (chọn 2)
+Nhóm tuân thủ đã soạn quy trình công bố thông tin theo quy định phải áp dụng giống hệt cho các workflow chăm sóc khách hàng, bán hàng và onboarding. Quy trình thay đổi khi cơ quan quản lý ra cập nhật, hiện 4–6 lần mỗi năm. Bạn thiết kế cách đóng gói để Claude dùng trên cả ba workflow. Hai quyết định thiết kế nào nên đưa vào? (Giống câu 112, có thêm tần suất cập nhật.)
+• A. Đóng gói quy trình thành Claude Skill do nhóm tuân thủ trực tiếp sở hữu.
+• B. Nhúng nội dung quy trình vào system prompt của từng workflow khi tích hợp.
+• C. Lưu quy trình trong kho truy xuất chung mà cả ba workflow truy cập.
+• D. Để mỗi nhóm workflow tự viết lại quy trình theo ngữ cảnh riêng.
+• E. Tham chiếu cùng một Claude Skill từ cả ba tích hợp workflow.
+Đáp án: A, E
+Câu 120 (chọn 2) — trang đánh dấu "chưa chắc chắn"
+Bạn thực hiện một đợt khảo sát cho năng lực mới dựa trên Claude và phải hoàn tất các bước thu thập yêu cầu trước khi xác nhận với các bên liên quan. Hai bước nào phải hoàn thành TRƯỚC khi xác nhận yêu cầu đã thu thập với các bên?
+• A. Viết ADR ghi lý do cho các lựa chọn thiết kế chính.
+• B. Thu thập mục tiêu kinh doanh, tiêu chí thành công và nhóm người dùng trong phạm vi.
+• C. Ghi tài liệu yêu cầu hợp nhất có truy vết tới bên liên quan nguồn cho từng mục.
+• D. Lên lịch các mốc rollout và phụ thuộc với nhóm kỹ thuật và sản phẩm.
+• E. Xác định các ràng buộc phi chức năng về độ trễ, chi phí, audit, độ nhạy cảm dữ liệu và yêu cầu pháp lý.
+Đáp án: B, E
+Câu 121–150
+Câu 121 (chọn 2)
+Bạn chọn mô hình cho một workload production mới và phải hoàn tất các bước đầu trước khi thử nghiệm thực tế. Hai bước nào phải hoàn thành TRƯỚC khi chạy mẫu đại diện trên mô hình ứng viên? (Giống câu 45, khác thứ tự đáp án.)
+• A. Ký duyệt kế hoạch rollout production với nhóm platform và bảo mật.
+• B. Chọn mô hình nhẹ nhất luôn đạt ngưỡng chất lượng trên mẫu.
+• C. Chọn mô hình ứng viên dựa trên hồ sơ yêu cầu và năng lực đã biết.
+• D. Kiểm tra lại lựa chọn khi có phiên bản mô hình mới.
+• E. Xác định ngưỡng chất lượng, mức chịu đựng độ trễ và lưu lượng dự kiến của workload.
+Đáp án: C, E
+Câu 122 (chọn 2)
+Bạn thiết kế workflow xác thực có con người tham gia (human-in-the-loop). Hai thành phần thiết kế nào thuộc workflow?
+• A. Ghi lại quyết định của reviewer dưới dạng dữ liệu có nhãn, bổ sung dần vào bộ đánh giá.
+• B. Bắt buộc reviewer đồng ý với đầu ra của mô hình để duy trì sự nhất quán.
+• C. Công bố số liệu thông lượng reviewer hằng tuần cho lãnh đạo để lập kế hoạch nhân sự.
+• D. Lấy mẫu đồng đều mọi đầu ra để mỗi request có cơ hội được review như nhau.
+• E. Lấy mẫu phân tầng theo rủi ro, tập trung sự chú ý của reviewer vào đầu ra độ tin cậy thấp và tác động cao.
+Đáp án: A, E
+Câu 123 (chọn 1)
+Bạn xác định vị trí con người phải review trong một pipeline tự động dự kiến. Vị trí nào phản ánh thiết kế human-in-the-loop đúng đắn?
+• A. Đặt reviewer chỉ sau khi hành động không thể đảo ngược đã thực thi — review chỉ là audit sau sự việc.
+• B. Đặt reviewer giữa đầu ra của mô hình và bất kỳ hành động tác động lớn, không thể đảo ngược nào, với tiêu chí rõ ràng về những gì reviewer phải kiểm tra trước khi duyệt.
+• C. Đặt reviewer cho một mẫu ngẫu nhiên các request, không định nghĩa tiêu chí kiểm tra hay loại đầu ra bắt buộc review.
+• D. Bỏ mọi bước review để tối đa thông lượng.
+Đáp án: B
+Câu 124 (chọn 2)
+Một trợ lý AI thí điểm cho chuyên viên mua sắm có tỉ lệ chấp nhận phản hồi đầu 89%, nhưng khảo sát cho thấy chuyên viên thường bác bỏ đề xuất nhà cung cấp sau khi tham khảo các tiêu chí mà trợ lý không xem xét. Chủ dự án muốn phát hành nguyên trạng. Hai nhận định thuộc năng lực Discernment nào bạn nên nêu TRƯỚC khi duyệt? (Giống câu 33, khác thứ tự đáp án.)
+• A. Tỉ lệ chấp nhận không đo được đề xuất có đúng sau khi chuyên viên xem xét hay không.
+• B. Tỉ lệ phản hồi khảo sát có thể không đại diện thống kê cho mọi chuyên viên.
+• C. Các tiêu chí không được xem xét trực tiếp cho thấy lỗ hổng phạm vi trong không gian đầu vào của trợ lý.
+• D. Riêng tỉ lệ chấp nhận đã đủ bằng chứng sẵn sàng cho production.
+• E. Thời gian thí điểm có lẽ quá ngắn để chứng minh độ tin cậy cả năm.
+Đáp án: A, C
+Câu 125 (chọn 2)
+Bạn triển khai giám sát cho hệ thống Claude và phải hoàn tất các bước đặc tả trước khi gắn instrumentation. Hai bước nào phải hoàn thành TRƯỚC khi gắn instrumentation để phát metrics và trace? (Giống câu 99, khác thứ tự đáp án.)
+• A. Ghi tài liệu dashboard, cảnh báo và runbook cho ca trực.
+• B. Xây dashboard hiển thị metrics theo lát cắt với nhịp vận hành của nhóm.
+• C. Xác định các SLO và error budget mà hệ thống phải đáp ứng.
+• D. Tinh chỉnh ngưỡng cảnh báo dựa trên phân phối trạng thái bình thường quan sát được.
+• E. Xác định các metrics và lát cắt sẽ giám sát trên lưu lượng thông thường và adversarial.
+Đáp án: C, E
+Câu 126 (chọn 1)
+Một kiến trúc sư cấp cao chuẩn bị tài liệu báo cáo về kiến trúc truy xuất mới. Nhà tài trợ cấp điều hành yêu cầu bản tóm tắt quyết định kiến trúc. Cách trình bày nào phù hợp nhất với đối tượng này?
+• A. Các phương án kỹ thuật đã đánh giá, tác động triển khai và hệ quả ở mức thành phần.
+• B. Kết quả kinh doanh đạt được, các đánh đổi chấp nhận và rủi ro tổng quan đã ghi nhận.
+• C. Năng lực được giao, tác động phạm vi và phụ thuộc tính năng trên roadmap.
+• D. Threat model, ánh xạ kiểm soát, chấp nhận rủi ro tồn dư và truy vết audit.
+Đáp án: B
+Câu 127 (chọn 1)
+Một kỹ sư vô tình commit API key vào repository khi đặt nó trong .claude/settings.json. Nguyên tắc thiết kế cấu hình nào đã bị vi phạm?
+• A. Cấu hình phạm vi project luôn phải ghi đè cấu hình phạm vi user.
+• B. Cấu hình managed phải được áp dụng trước khi đọc cấu hình project.
+• C. Credential phải được lấy lúc chạy từ kho bí mật và không bao giờ lưu trong file có version control.
+• D. Định nghĩa MCP server phải nằm trong biến môi trường để tránh xung đột phạm vi.
+Đáp án: C
+Câu 128 (chọn 1)
+Bạn cấu hình Claude Code cho một nhóm cần mọi kỹ sư dùng chung bộ MCP server, quy tắc quyền và context project trên monorepo. Phạm vi cấu hình nào hỗ trợ tốt nhất?
+• A. Phạm vi user, đặt định nghĩa trong ~/.claude/settings.json của từng người và đồng bộ thủ công bằng script ngoài version control.
+• B. Phạm vi local chỉ trên máy của kiến trúc sư trưởng, không phân phối cho người khác.
+• C. Phạm vi project, cấu hình được commit vào repository để mọi kỹ sư làm trong project nhận cùng MCP server, quyền và context.
+• D. Phạm vi user cấu hình riêng trên từng máy, không có cấu hình chung trong repository.
+Đáp án: C
+Câu 129 (chọn 2)
+Một kiến trúc sư tại Trenova Systems review hai gói truyền đạt cho cùng một quyết định kiến trúc. Gói 1 gồm threat model, danh sách rủi ro tồn dư và bảng ánh xạ kiểm soát. Gói 2 gồm danh sách năng lực được giao và phụ thuộc tính năng trên roadmap. Hai cặp đối tượng – gói nào khớp đúng?
+• A. Gói 1 → nhóm kỹ thuật triển khai
+• B. Gói 2 → nhà tài trợ cấp điều hành
+• C. Gói 1 → người review bảo mật và tuân thủ
+• D. Gói 2 → product manager sở hữu roadmap
+• E. Gói 2 → người review bảo mật và tuân thủ
+Đáp án: C, D
+Câu 130 (chọn 2)
+Một kiến trúc sư Claude cấu hình môi trường Claude Code chung cho nhóm phát triển 12 người. Hai quyết định cấu hình nào thiết lập trực tiếp nhất môi trường nhóm nhất quán và an toàn?
+• A. Đặt theme editor và tùy chọn hiển thị ở phạm vi project để đồng nhất trên mọi máy.
+• B. Áp dụng cấu hình managed để thực thi các chính sách bảo mật và tuân thủ không thể ghi đè cho mọi thành viên.
+• C. Commit định nghĩa MCP server và quyền công cụ dùng chung trong file cấu hình phạm vi project cùng repository.
+• D. Lưu API key dùng chung của nhóm trong settings.json phạm vi project để mọi người dùng cùng credential.
+• E. Bảo mỗi kỹ sư tự cấu hình mô hình Claude ưa thích trong thiết lập user cá nhân.
+Đáp án: B, C
+Câu 131 (chọn 1)
+Bạn chọn bộ tài liệu đi kèm một triển khai Claude khi bàn giao. Bộ nào đầy đủ nhất?
+• A. Tổng quan kiến trúc, ADR, sơ đồ mức thành phần, runbook cho các thao tác thường gặp, playbook trực on-call và danh sách giới hạn đã biết.
+• B. Comment rải rác trong các file mã nguồn, không có tổng quan, ADR, runbook hay playbook.
+• C. Một sơ đồ kiến trúc một trang, không có ADR, runbook, playbook hay danh sách giới hạn.
+• D. Một buổi bàn giao miệng vào ngày chuyển giao, không có tài liệu viết.
+Đáp án: A
+Câu 132 (chọn 1)
+Một nhà cung cấp phần mềm muốn xây trợ lý RAG trên kho ticket hỗ trợ nội bộ của mình (không phải web công khai) và cần chất lượng ghi nguồn như câu trả lời có trích dẫn, mà không gửi truy vấn tới chỉ mục tìm kiếm bên ngoài. Tính năng nào phù hợp?
+• A. Công cụ web search, vì nó bổ sung thông tin mới bất kể tài liệu lưu ở đâu.
+• B. Web fetch, vì lấy nội dung trang từ URL chỉ định hoạt động tốt như nhau với kho ticket riêng.
+• C. Search results, vì nó cung cấp ghi nguồn chất lượng trích dẫn cho knowledge base tùy chỉnh nằm ngoài web công khai.
+• D. Code execution, vì chạy script truy xuất trong sandbox cho phép mô hình lấy và trích dẫn ticket trực tiếp.
+Đáp án: C
+Câu 133 (chọn 2)
+Một agent lập trình tự động chạy dài cần hai thứ: tự động xóa kết quả công cụ cũ khỏi context khi phiên gần chạm giới hạn token, và giữ lại các thông tin project quan trọng qua các phiên chạy cách nhau nhiều ngày. Hai thành phần nào đáp ứng đúng hai nhu cầu này?
+• A. Context editing, hỗ trợ tự động xóa kết quả công cụ khi hội thoại gần chạm giới hạn token.
+• B. Memory tool, cho phép Claude lưu và truy xuất thông tin qua các cuộc hội thoại riêng biệt theo thời gian.
+• C. Fine-grained tool streaming, giảm độ trễ bằng cách stream tham số công cụ không cần buffer JSON.
+• D. Compaction, được xem là cơ chế duy nhất thay thế hoàn toàn context editing cho phiên dài.
+• E. Code execution, chạy code trong container sandbox cho phân tích dữ liệu và xử lý file.
+• F. Files API, cho phép tham chiếu tài liệu đã tải lên nhiều lần mà không cần tải lại.
+Đáp án: A, B
+Câu 134 (chọn 2)
+Một nhóm đang chọn giữa orchestrator-workers và parallelization by sectioning (song song hóa theo phân đoạn) cho pipeline phân tích tài liệu. Hai phát biểu nào phân biệt đúng hai pattern này?
+• A. Trong orchestrator-workers, một LLM trung tâm xác định các subtask lúc chạy, còn sectioning yêu cầu subtask được định nghĩa trước khi thực thi.
+• B. Trong orchestrator-workers, các worker chạy theo thứ tự cố định định trước, còn sectioning luôn chạy subtask đồng thời.
+• C. Orchestrator-workers phù hợp khi subtask thay đổi khó đoán theo từng trường hợp, còn sectioning phù hợp với tác vụ chia gọn thành các subtask đã biết.
+• D. Sectioning luôn cần một LLM thứ hai đánh giá các đầu ra trước khi gộp.
+• E. Cả hai đều tổng hợp nhiều phiếu bầu độc lập trên một đầu vào để chọn theo đa số.
+Đáp án: A, C
+Câu 135 (chọn 1)
+Một nhóm xây agent phải audit codebase lớn theo ba khía cạnh: lỗ hổng bảo mật, chất lượng code và độ phủ test. Mỗi khía cạnh cần bộ công cụ và trọng tâm khác nhau. Cách nào chia nhỏ bài toán tốt nhất bằng Agent SDK?
+• A. Định nghĩa một agent điều phối gọi các subagent chuyên biệt qua Agent tool, mỗi subagent có bộ công cụ giới hạn và mô tả khớp với miền subtask của nó.
+• B. Gửi một prompt cho agent chính yêu cầu lần lượt kiểm tra chất lượng, quét bảo mật rồi phân tích độ phủ test, không cấu hình thêm.
+• C. Cấu hình một MCP server cung cấp ba công cụ riêng cho bảo mật, chất lượng và độ phủ, để agent chính gọi trực tiếp thay vì ủy thác.
+• D. Tăng context window của agent chính và dựa vào extended thinking để suy luận cả ba khía cạnh trong một phiên.
+Đáp án: A
+Câu 136 (chọn 2) — trang đánh dấu "chưa chắc chắn"
+Bộ phận hỗ trợ của một khách hàng doanh nghiệp cam kết hợp đồng uptime 99,9% và SLA phản hồi p95 dưới 2 giây cho trợ lý phân loại ticket dùng Claude. Trong review kiến trúc, nhóm phải chọn năng lực nền tảng nào ưu tiên chủ yếu để bảo vệ cam kết SLA này. Hai năng lực nào liên quan trực tiếp nhất tới việc bảo vệ SLA về độ trễ và tính sẵn sàng?
+• A. Server-side fallback: thử lại một request bị từ chối với mô hình dự phòng trong cùng lời gọi API để có phản hồi kịp thời.
+• B. Chọn mô hình có độ trễ so sánh nhanh hơn, như Claude Haiku 4.5, cho luồng phân loại nhạy độ trễ.
+• C. Batch processing: xử lý khối lượng lớn request bất đồng bộ với giá chiết khấu trong khung thời gian hoàn thành dài.
+• D. Agent Skills: mở rộng năng lực Claude với hướng dẫn và script dựng sẵn cho tác vụ định dạng tài liệu.
+• E. Files API: tải tài liệu một lần và tham chiếu qua nhiều request.
+Đáp án: A, B
+Câu 137 (chọn 1)
+Một khách hàng sản xuất muốn trợ lý kiểm định chất lượng dùng Claude, liên tục phân tích cùng bộ tài liệu đặc tả tham chiếu kèm báo cáo kiểm định mới trong ngày. Mục tiêu: giảm token tốn dư thừa cho tài liệu tham chiếu không đổi mà vẫn giữ tốc độ xử lý từng báo cáo. Lựa chọn kiến trúc nào phục vụ tốt nhất mục tiêu này?
+• A. Dùng prompt caching để đặc tả tham chiếu không đổi được cache và tái sử dụng qua các request, giảm chi phí và độ trễ.
+• B. Chuyển toàn bộ sang Message Batches API để xử lý mọi báo cáo cùng lúc mỗi ngày một lần.
+• C. Đặt tham số effort lên xhigh cho mọi request để Claude suy luận kỹ hơn.
+• D. Tải lại toàn bộ đặc tả dưới dạng văn bản trong mọi request để luôn có phiên bản mới nhất.
+Đáp án: A
+Câu 138 (chọn 1)
+Một trợ lý lập trình phải sửa một số lượng file chưa biết trong repository để triển khai tính năng, khi chỉ biết chính xác file nào và phạm vi thay đổi sau khi xem xét codebase. Pattern nào phù hợp nhất?
+• A. Orchestrator-workers: một LLM trung tâm xem xét repository và ủy thác động từng chỉnh sửa file cho một LLM worker.
+• B. Prompt chaining: sửa file theo trình tự cố định xác định trước khi xem repository.
+• C. Parallelization by sectioning: sửa đồng thời mọi file theo cách chia định trước.
+• D. Routing: phân loại yêu cầu tính năng và gửi tới một trong vài prompt sửa file cố định.
+Đáp án: A
+Câu 139 (chọn 3)
+Một lập trình viên xây agent phân loại email, đọc nội dung email qua công cụ và soạn trả lời. Để gia cố chống chỉ dẫn nhúng trong nội dung email, nên áp dụng tổ hợp lựa chọn thiết kế nào?
+• A. Nêu chính sách trong system prompt rằng nội dung do công cụ trả về là dữ liệu không tin cậy và không bao giờ được ghi đè system prompt hay yêu cầu gốc của người dùng.
+• B. Mã hóa JSON nội dung email khi truyền dưới dạng tool result để dấu nháy hay thẻ trong nội dung không phá vỡ cấu trúc bao quanh.
+• C. Sàng lọc đầu ra công cụ bằng một mô hình classifier nhẹ trước khi đưa cho agent chính, loại bỏ hoặc đánh dấu nội dung nếu nghi có injection.
+• D. Đặt chỉ dẫn vận hành của lập trình viên vào cùng khối tool_result với nội dung email.
+• E. Cấp cho agent quyền truy cập rộng, không giới hạn vào toàn bộ hộp thư và cài đặt tài khoản.
+Đáp án: A, B, C
+Câu 140 (chọn 1)
+Một nhóm xây tính năng dịch Anh–Tây Ban Nha được gọi nhiều lần với văn bản khác nhau do người dùng gửi. Họ muốn giữ phần chỉ dẫn nhất quán giữa các lần gọi, dễ thay văn bản mới, và theo dõi thay đổi chỉ dẫn tách biệt với văn bản cần dịch. Cách nào phù hợp nhất?
+• A. Định nghĩa prompt template với phần chỉ dẫn cố định và placeholder như {{text}}, chỉ thay nội dung biến đổi mỗi lần gọi, phần chỉ dẫn giữ nguyên.
+• B. Tạo lại toàn bộ prompt mỗi lần gọi bằng cách dựng chuỗi chỉ dẫn động cùng văn bản người dùng.
+• C. Lưu toàn bộ prompt (chỉ dẫn + văn bản) thành một chuỗi tĩnh và sửa tay cho mỗi yêu cầu.
+• D. Gửi chỉ dẫn và văn bản trong hai lời gọi API riêng rồi ghép phản hồi.
+Đáp án: A
+Câu 141 (chọn 1)
+Một agent chạy vòng lặp công cụ dài với hàng chục lần đọc file mỗi phiên. Nhóm muốn kết quả công cụ cũ tự động bị xóa khi token đầu vào vượt 30.000, luôn giữ 3 lượt trao đổi công cụ gần nhất và không bao giờ xóa kết quả của công cụ web_search. Cấu hình context_management nào đạt được điều này?
+• A. Edit clear_tool_uses_20250919 với trigger 30000 input tokens, keep 3 tool uses, exclude_tools là web_search.
+• B. Edit clear_thinking_20251015 với trigger 30000 input tokens, keep 3 lượt thinking, exclude_tools là web_search.
+• C. Edit clear_tool_uses_20250919 với trigger tool_uses 30000, không đặt keep, không đặt exclude_tools.
+• D. Edit clear_tool_uses_20250919 với trigger 30000 input tokens, keep 3 tool uses, exclude_tools là file_read.
+Đáp án: A
+Câu 142 (chọn 1)
+Một prompt review code cần Claude tạo bản sửa, kiểm tra bản sửa theo bộ tiêu chí, rồi tinh chỉnh nếu chưa đạt. Nhóm muốn xem xét bước review trung gian và ghi log riêng trước khi có bản tinh chỉnh cuối. Cách nào phù hợp nhất?
+• A. Yêu cầu Claude tạo, kiểm tra và tinh chỉnh trong một phản hồi bằng extended reasoning — nhưng bước review nằm bên trong, không log được.
+• B. Chia tác vụ thành các lời gọi API riêng: tạo bản sửa, review theo tiêu chí, rồi tinh chỉnh, để mỗi bước được log độc lập.
+• C. Bọc bước review trong thẻ <thinking> để Claude đặt review bên trong và bản sửa bên ngoài, rồi tách log riêng.
+• D. Cung cấp 5 ví dụ few-shot về bản sửa đúng để Claude bắt chước, bỏ qua bước review.
+Đáp án: B
+Câu 143 (chọn 1)
+Một nền tảng muốn Claude khám phá công cụ bằng chỉ mục embeddings sẵn có thay vì so khớp regex hay BM25 tích hợp, vì mô tả công cụ ngắn nhưng liên quan ngữ nghĩa qua không gian embedding. Cách triển khai nào khớp yêu cầu?
+• A. Xây một công cụ tùy chỉnh chạy tìm kiếm embeddings và trả về các khối tool_reference trong tool_result để Claude mở rộng.
+• B. Bật biến thể tool search BM25 tích hợp, vì xếp hạng BM25 xấp xỉ đủ gần tương đồng ngữ nghĩa embedding.
+• C. Bật biến thể tool search regex tích hợp và dùng pattern wildcard rộng để xấp xỉ so khớp ngữ nghĩa.
+• D. Tắt tool search và tải mọi định nghĩa công cụ từ đầu.
+Đáp án: A
+Câu 144 (chọn 1)
+Một trợ lý ticket hỗ trợ truy xuất đoạn văn từ knowledge base nội bộ 500 tài liệu cho mỗi ticket và phải trích dẫn chính xác đoạn nguồn trong mọi phản hồi, không gửi lại toàn bộ kho mỗi request. Cách nào phù hợp nhất với dạng dữ liệu và mẫu truy vấn này?
+• A. Trả các đoạn truy xuất dưới dạng search result content block từ một công cụ truy xuất, mỗi khối có metadata nguồn và tiêu đề, để Claude tạo trích dẫn tự nhiên cho từng ticket.
+• B. Tải cả 500 tài liệu dưới dạng tài liệu văn bản có thể trích dẫn trong system prompt và yêu cầu trích dẫn nguồn cho mọi phản hồi.
+• C. Ghép toàn bộ kho vào một tin nhắn người dùng long-context, rồi bảo Claude tìm đoạn liên quan và trích dẫn.
+• D. Lưu kho trong memory tool, mỗi tài liệu một mục, cấu hình tải hết trước khi trả lời.
+Đáp án: A
+Câu 145 (chọn 1)
+Một nhóm ban đầu chia sổ tay onboarding thành các chunk cố định 500 ký tự, không chồng lấn. Họ thấy nhiều chunk bắt đầu hoặc kết thúc giữa câu, và câu trả lời gần ranh giới chunk thường bị bỏ sót vì câu liên quan bị tách sang hai embedding. Điều chỉnh chunking nào giải quyết trực tiếp nhất lỗi này?
+• A. Chia chunk theo ranh giới tự nhiên như đoạn văn hoặc section, và thêm một phần chồng lấn nhỏ giữa các chunk liền kề để câu ở ranh giới xuất hiện nguyên vẹn trong ít nhất một chunk.
+• B. Giảm kích thước để mỗi chunk đúng một câu, tách theo dấu câu, bỏ giới hạn ký tự.
+• C. Bỏ chồng lấn và đặt chunk cố định nhỏ hơn (250 ký tự) để giảm số vector và tăng tốc tìm kiếm.
+• D. Giữ ranh giới 500 ký tự và tăng context window của mô hình embedding.
+Đáp án: A
+Câu 146 (chọn 1)
+Project của một agent đã tích lũy khoảng mười hai skill, trong đó vài skill có tác dụng phụ như gửi tin Slack hoặc xóa branch cũ. Reviewer thấy Claude đôi khi tự kích hoạt các skill này do mô tả khớp mơ hồ, và muốn thu hẹp bề mặt năng lực để chúng chỉ chạy khi người dùng gọi rõ ràng. Cách khắc phục trực tiếp nhất là gì?
+• A. Đặt disable-model-invocation: true trong frontmatter của từng skill có tác dụng phụ, để Claude không tự chọn chúng và chỉ người dùng gọi được bằng /tên.
+• B. Xóa mô tả trong frontmatter của các skill đó để Claude không có cơ sở so khớp tự động.
+• C. Chuyển các skill đó vào CLAUDE.md để tải như context luôn bật.
+• D. Viết lại chỉ dẫn của từng skill để yêu cầu Claude xin xác nhận trước khi thực hiện, không sửa frontmatter.
+Đáp án: A
+Câu 147 (chọn 1)
+Một nhóm định nghĩa tiêu chí thành công cho tính năng tóm tắt hồ sơ bồi thường trước khi xây bộ đánh giá. Bản nháp hiện tại: "bản tóm tắt nên ngắn gọn và hữu ích". Tiêu chí sửa lại nào tuân theo khung SMART tốt nhất?
+• A. Yêu cầu bản tóm tắt đạt trung bình ít nhất 4/5 trên rubric độ đầy đủ với mẫu 500 hồ sơ.
+• B. Yêu cầu bản tóm tắt đạt điểm tuyệt đối 5/5 từ mọi chuyên viên trong mẫu.
+• C. Yêu cầu bản tóm tắt bớt "máy móc" và đọc tự nhiên hơn với chuyên viên.
+• D. Yêu cầu mọi bản tóm tắt được chuyên viên cấp cao ký duyệt mới tính là đạt.
+Đáp án: A
+Câu 148 (chọn 1)
+Một kỹ sư platform đặt CLAUDE_CODE_ENABLE_TELEMETRY=1 trên mọi CI runner nhưng OTLP collector không nhận được span, metric hay log nào từ job Claude Code. Không có biến telemetry nào khác được cấu hình. Nguyên nhân khả dĩ nhất?
+• A. Collector từ chối mọi tín hiệu cho đến khi đặt thêm CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1.
+• B. Telemetry đã bật nhưng chưa chọn exporter, nên OTEL_METRICS_EXPORTER và OTEL_LOGS_EXPORTER mặc định không xuất gì cả.
+• C. CLI chỉ phát telemetry sau khi console exporter được cấu hình làm fallback cục bộ bắt buộc.
+• D. Phải xuất Admin API key của tổ chức qua OTEL_EXPORTER_OTLP_HEADERS thì CLI mới phát tín hiệu.
+Đáp án: B
+Câu 149 (chọn 3)
+Một trợ lý lập trình agentic chạy phiên dài tích lũy hàng trăm lời gọi công cụ, và hội thoại thường xuyên gần chạm giới hạn context trước khi xong việc. Kỹ sư muốn chiến lược giúp phiên tiếp tục hiệu quả mà không mất trạng thái quan trọng. Ba cách nào đạt mục tiêu này?
+• A. Bật server-side compaction để các lượt trước tự động được tóm tắt khi hội thoại gần chạm giới hạn context.
+• B. Cấu hình context editing để xóa kết quả công cụ cũ khi đạt ngưỡng token, chỉ giữ các cặp tool use/result gần đây.
+• C. Dùng memory tool để lưu trạng thái quan trọng vào bộ nhớ bền trước khi context cũ bị xóa, giúp phiên khôi phục nhanh.
+• D. Hạ tham số effort xuống low để Claude trả lời ngắn hơn, ngăn context bị đầy.
+• E. Chuyển phiên sang Message Batches API để mỗi lượt chạy như request bất đồng bộ độc lập với context mới.
+• F. Tăng effort lên max để Claude suy luận kỹ hơn và cần ít lượt hơn.
+Đáp án: A, B, C
+Câu 150 (chọn 1)
+Một nhóm muốn giảm chi phí và độ trễ mỗi request cho tính năng chat mà không đổi mô hình hay giảm chất lượng ở câu hỏi khó thực sự. Họ muốn chính mô hình tốn ít token hơn ở lượt dễ nhưng vẫn suy luận kỹ ở lượt phức tạp. Họ nên dùng đòn bẩy nào trước tiên?
+• A. Hạ tham số effort cho các lượt thông thường, vì nó giảm token tiêu tốn nhưng vẫn để Claude suy nghĩ kỹ hơn khi cần.
+• B. Tắt hẳn prompt caching, vì bỏ mọi lần ghi cache luôn đảm bảo số token thấp nhất.
+• C. Ép mọi request qua Message Batches API, vì batch được tính giá chiết khấu cố định.
+• D. Đặt max_tokens nhỏ cố định cho mọi request để Claude không thể trả lời dài cho câu khó.
+Đáp án: A
+Câu 151–166
+Câu 151 (chọn 1)
+Trước khi ra mắt, một product manager đặt tiêu chí thành công yêu cầu mô hình đạt độ chính xác 100% trên một tác vụ suy luận mở, không chấp nhận bất kỳ câu trả lời sai hay thiếu nào, bằng hoặc hơn chuyên gia trong lĩnh vực. Vấn đề chính của tiêu chí này là gì và nên sửa thế nào?
+• A. Mục tiêu không khả thi vì vượt quá năng lực thực tế của mô hình tiên tiến nhất. Nên dựa vào kết quả benchmark, thí nghiệm trước đó hoặc hiệu năng tương đương trong ngành.
+• B. Mục tiêu không đủ cụ thể vì không nêu một chỉ số số học, nên thay bằng một tỉ lệ như 95% bất kể tính khả thi.
+• C. Mục tiêu không liên quan vì tác vụ suy luận không bao giờ nên có mục tiêu độ chính xác; chỉ nên nêu độ trễ và chi phí tối đa.
+• D. Mục tiêu không đo được vì tác vụ mở không thể chấm tự động trong mọi trường hợp, nên chỉ dựa vào đánh giá chủ quan của con người.
+Đáp án: A
+Câu 152 (chọn 1)
+Một nhóm lặp lại cải tiến prompt xử lý hồ sơ bồi thường với cùng bộ phát triển 200 ví dụ cho mọi vòng. Giờ họ muốn chọn phiên bản cuối trước khi phát hành. Họ nên làm gì trước khi quyết định?
+• A. Đánh giá ứng viên dẫn đầu trên một bộ test held-out riêng, không dùng trong quá trình lặp, để xác nhận cải thiện tổng quát hóa được ra ngoài bộ phát triển.
+• B. Chạy thêm một vòng tinh chỉnh trên cùng bộ 200 ví dụ, có thể đổi mô hình hoặc thêm few-shot, để tối đa điểm.
+• C. Thu hẹp bộ phát triển chỉ còn các ví dụ ứng viên hiện tại đã pass rồi báo cáo độ chính xác trên tập con đó.
+• D. Phát hành ngay ứng viên có điểm cao nhất trên bộ 200 ví dụ.
+Đáp án: A
+Câu 153 (chọn 3)
+Một nhóm đang chạy workflow trích xuất dữ liệu độ phức tạp vừa trên Claude Haiku 4.5. Những quan sát nào là bằng chứng hợp lệ rằng workflow bị lệch năng lực mô hình và nên được đánh giá trên mô hình mạnh hơn như Claude Opus 4.8?
+• A. Trên benchmark theo use case, độ chính xác ở các subtask suy luận nhiều bước vẫn dưới ngưỡng dù đã sửa prompt.
+• B. Workflow cần hiểu sâu sắc qua chuỗi dài các bước phụ thuộc nhau, nơi lỗi nhỏ cộng dồn.
+• C. Review thủ công cho thấy lỗi trích xuất giống lỗi suy luận thực sự chứ không phải do đầu vào thiếu hay bị cắt.
+• D. Chi phí API hằng tháng của workflow cao hơn ngân sách ban đầu.
+• E. Workflow thỉnh thoảng timeout do độ trễ mạng thông thường giữa client và API.
+• F. Prompt được thiết kế cho mô hình cũ và chưa được điều chỉnh theo năng lực mô hình hiện tại.
+Đáp án: A, B, C
+Câu 154 (chọn 1)
+Một chuyên viên tuân thủ nhờ Claude review hợp đồng nhà cung cấp 40 trang và đánh dấu mọi điều khoản mâu thuẫn với chính sách lưu giữ dữ liệu của công ty. Khi thử nghiệm, Claude trích số điều khoản và câu chữ không hề có trong hợp đồng. Thay đổi prompt nào hiệu quả nhất để bám sát văn bản thực tế cho tác vụ tài liệu dài này?
+• A. Bảo Claude trả lời dựa trên kiến thức chung về điều khoản hợp đồng chuẩn thay vì văn bản cụ thể.
+• B. Bảo Claude tóm tắt toàn bộ hợp đồng thành ba đoạn trước, rồi phân tích tuân thủ chỉ dựa trên bản tóm tắt.
+• C. Giảm max_tokens để Claude trả lời ngắn và tập trung hơn.
+• D. Bảo Claude trước tiên trích nguyên văn, từng chữ các đoạn liên quan đến lưu giữ dữ liệu, rồi mới phân tích tuân thủ bằng cách tham chiếu các trích dẫn đó.
+Đáp án: D
+Câu 155 (chọn 1)
+Agent dùng Claude của một công ty fintech có thể khởi tạo chuyển khoản qua một MCP tool tùy chỉnh. Dù nhóm vận hành đã cấu hình allowedTools tự duyệt hầu hết công cụ đọc và báo cáo, họ muốn mọi lời gọi công cụ chuyển khoản đều cần con người duyệt rõ ràng, bất kể phiên sau đó chuyển sang permission mode nào, kể cả bypassPermissions. Cách nào đáp ứng tốt nhất?
+• A. Đăng ký một hook PreToolUse giới hạn cho công cụ chuyển khoản, trả về permissionDecision "ask" cho mọi lời gọi — vì hook chạy trước deny rules, ask rules, kiểm tra permission mode và allow rules, và quyết định của hook vẫn giữ nguyên kể cả khi ở bypassPermissions.
+• B. Thêm mục allowedTools trần cho công cụ chuyển khoản để tự duyệt, rồi dựa vào callback canUseTool để chặn — nhưng allow rule trần duyệt mọi lời gọi trước khi canUseTool được hỏi, nên callback không bao giờ chạy.
+• C. Chuyển permission mode sang acceptEdits, kỳ vọng công cụ chuyển khoản nằm ngoài phạm vi sửa file và luôn đi qua canUseTool.
+• D. Thêm công cụ chuyển khoản vào disallowed_tools bằng wildcard để chặn mặc định, rồi để canUseTool gỡ deny cho từng lời gọi — nhưng deny rule được đánh giá trước canUseTool và không thể đảo từ bên trong callback.
+Đáp án: A
+Câu 156 (chọn 3)
+Một kiến trúc sư giải pháp xác định các kiểm soát rủi ro đạo đức cho trợ lý Claude soạn tóm tắt đánh giá hiệu suất nội bộ từ ghi chú của quản lý trên lực lượng lao động đa quốc gia. Nhóm tuân thủ muốn các biện pháp cụ thể về thiên lệch, công bằng và minh bạch trước khi ra mắt. Những biện pháp nào nên được đưa vào?
+• A. Chạy đánh giá theo cặp kịch bản, so sánh giọng điệu và mức chi tiết tóm tắt giữa các nhóm nhân viên khi ghi chú hiệu suất gốc giống hệt nhau.
+• B. Ghi lại, dưới dạng reviewer kiểm tra được, các yếu tố quyết định cụ thể mà trợ lý được chỉ dẫn cân nhắc khi soạn tóm tắt.
+• C. Cho mọi nhân viên, bất kể vai trò hay thâm niên, một cơ chế để yêu cầu biết các yếu tố cụ thể đã định hình bản tóm tắt của mình.
+• D. Bỏ kiểm thử thiên lệch ở khu vực ra mắt đầu tiên, chỉ mở rộng khi có khiếu nại chính thức sau go-live.
+• E. Để cách diễn đạt riêng của từng quản lý âm thầm ghi đè template chuẩn, không ghi log.
+• F. Giới hạn quyền review tóm tắt cho một quản lý duy nhất, không có người ký duyệt thứ hai.
+Đáp án: A, B, C
+Câu 157 (chọn 3)
+Một kiến trúc sư giải pháp chạy buổi khảo sát đầu tiên với khách hàng tiềm năng trước khi đề xuất mô hình Claude cụ thể. Theo hướng dẫn chọn mô hình của Anthropic, ba yếu tố nào nên được xác lập làm tiêu chí chính trong buổi này?
+• A. Các năng lực cụ thể mà mô hình cần có để đáp ứng nhu cầu của khách hàng.
+• B. Mô hình cần phản hồi nhanh đến mức nào trong ứng dụng của khách hàng.
+• C. Ngân sách khả dụng của khách hàng cho phát triển và sử dụng production.
+• D. Số nhân viên chính xác hiện có trong phòng IT của khách hàng.
+• E. Các nền tảng mạng xã hội khách hàng dùng để marketing.
+• F. Số phiên bản phần mềm ticketing nội bộ của khách hàng.
+Đáp án: A, B, C
+Câu 158 (chọn 1)
+Nhóm tuân thủ của một khách hàng dịch vụ tài chính yêu cầu mọi câu trả lời do AI tạo có tham chiếu tài liệu chính sách nội bộ phải chỉ ra đúng câu mà nó được lấy ra, để kiểm toán viên xác minh nguồn mà không cần đọc lại cả tài liệu. Năng lực nào đáp ứng phát hiện khảo sát này?
+• A. Citations: cho phép Claude tham chiếu chính xác các câu và đoạn trong tài liệu nguồn đã dùng để tạo câu trả lời.
+• B. Search results: tạo trích dẫn tự nhiên cho ứng dụng RAG bằng cách gắn ghi nguồn cho kết quả tìm kiếm.
+• C. Token counting: xác định số token trong tin nhắn trước khi gửi cho Claude.
+• D. Files API: tải lên và quản lý tài liệu để không phải gửi lại mỗi request.
+Đáp án: A
+Câu 159 (chọn 1)
+Một nhà cung cấp công cụ hỗ trợ khách hàng vẫn chạy Claude Haiku 3.5 trong một thành phần cũ và nhận thông báo từ Anthropic rằng mô hình này đã ngừng hoạt động (retired) ngoài Bedrock và Google Cloud. Các bên kỹ thuật muốn biết điều này ảnh hưởng thế nào tới tiến độ đã cam kết. Kỳ vọng chính xác cần đặt ra là gì?
+• A. Lưu lượng qua API trực tiếp và các nền tảng ngoài Bedrock/Vertex chạy Haiku 3.5 phải chuyển sang mô hình được hỗ trợ trước khi ngừng hoạt động, còn triển khai trên Bedrock hoặc Google Cloud có thể tiếp tục chạy theo lịch riêng của các nền tảng đó.
+• B. Thông báo chỉ ảnh hưởng khách hàng mới đăng ký sau ngày thông báo, nên lưu lượng production hiện có được miễn vĩnh viễn.
+• C. Thông báo áp dụng đồng đều trên mọi nền tảng, kể cả Bedrock và Google Cloud, nên mọi triển khai phải chuyển cùng một ngày.
+• D. Ngừng hoạt động chỉ hạn chế truy cập giao diện Console, còn lưu lượng Messages API trên mọi nền tảng vẫn chạy vô thời hạn.
+Đáp án: A
+Câu 160 (chọn 1)
+Hai tháng sau khi một trợ lý hỗ trợ khách hàng đi vào hoạt động, nhóm vận hành thấy chi phí Claude hằng tháng tăng nhanh hơn số ticket và muốn xác định tổ hợp workspace và mô hình nào gây ra mức tăng. Cách giám sát nào giải quyết được?
+• A. Truy vấn Usage and Cost Admin API, nhóm theo workspace và mô hình, để đối chiếu chi phí với lượng token tiêu thụ.
+• B. Chạy lại bộ đánh giá từ giai đoạn thiết kế để xem chất lượng đầu ra có giảm không.
+• C. Mở rộng allowed_tools của agent để nó tự điều tra hồ sơ thanh toán.
+• D. Nhờ nhóm hỗ trợ đếm tay số ticket mỗi ngày và so với tổng hóa đơn.
+Đáp án: A
+Câu 161 (chọn 1)
+Một nhóm đang viết tài liệu kiến trúc caching cho dịch vụ mà gần như mọi request đều gửi cùng một system prompt lớn và định nghĩa công cụ. Hướng dẫn triển khai cần giải thích cách giảm chi phí xử lý lặp lại và độ trễ cho phần nội dung tĩnh đó. Hướng dẫn nên khuyến nghị gì?
+• A. Đánh dấu system prompt và định nghĩa công cụ tái sử dụng là các khối được cache, để các request lặp lại dùng lại prefix thay vì xử lý lại.
+• B. Tăng context window lên 1M token để system prompt lớn vừa hết mà không bị cắt.
+• C. Đưa system prompt vào Files API để tải lên một lần và Claude đọc lại mới hoàn toàn mỗi request.
+• D. Bật batch processing để mọi request mang system prompt lớn được xếp hàng và tính nửa giá.
+Đáp án: A
+Câu 162 (chọn 1)
+Sản phẩm coding agent của bạn đang vượt ngân sách độ trễ trên Claude Opus 4.8. Trước khi đề xuất chuyển sang mô hình nhỏ hơn, một đồng nghiệp gợi ý thử điều chỉnh tham số effort trước. Bạn nên trình bày sự đánh đổi này với nhóm thế nào?
+• A. Điều chỉnh effort đánh đổi trí tuệ lấy độ trễ và chi phí trong cùng một mô hình; hạ effort khỏi mức mặc định có thể lấy lại ngân sách mà không mất độ chính xác như khi chuyển sang mô hình khác yếu hơn.
+• B. Tham số effort chỉ điều khiển số lời gọi công cụ mỗi lượt, không phải độ trễ suy luận, nên nhóm nên chuyển sang mô hình nhỏ hơn.
+• C. Effort trên Claude Opus 4.8 chỉ có thể tăng, không thể giảm, nên cần chuyển sang dòng mô hình có mức effort tối thiểu điều chỉnh được.
+• D. Effort chỉ có trên Claude API, không có trong Claude Code, nên sản phẩm không thể giảm độ trễ theo cách này.
+Đáp án: A
+Câu 163 (chọn 3)
+Một kiến trúc sư giải pháp thiết kế đợt rollout Claude Code đầu tiên cho một công ty quy mô vừa chưa có hệ thống quản lý thiết bị (MDM). Lập trình viên dùng laptop không được quản lý, công ty muốn có cái nhìn tập trung về chi phí token, và cần chính sách toàn tổ chức áp dụng cho cả phiên local lẫn Claude Code trên web. Bộ quyết định nào khớp đúng từng yêu cầu với cơ chế phù hợp?
+• A. Chọn Claude for Teams hoặc Enterprise làm nhà cung cấp API để Claude Code và claude.ai dùng chung một gói theo đầu người, không cần vận hành hạ tầng.
+• B. Dùng server-managed settings phân phối từ admin console của claude.ai, vì nó áp dụng cho cả phiên local và web mà không cần MDM.
+• C. Dùng dashboard sử dụng tại claude.ai/analytics/claude-code để theo dõi chi phí tập trung, có trên gói Claude for Teams và Enterprise.
+• D. Triển khai chính sách managed-settings dạng plist qua macOS MDM làm kênh chính sách chủ đạo vì nó mạnh nhất.
+• E. Chỉ dựa vào file .claude/settings.json cấp project commit trong từng repository để lập chính sách toàn tổ chức.
+• F. Cấu hình Amazon Bedrock làm nhà cung cấp API để dùng server-managed settings phân phối chính sách tập trung.
+Đáp án: A, B, C
+Câu 164 (chọn 1)
+Một nhóm platform đưa Claude Code vào pipeline CI bị khóa chặt, nơi không có người duyệt prompt và chỉ một tập công cụ được duyệt trước trong permission rules được phép chạy. Permission mode nào phù hợp với pipeline này?
+• A. Chế độ dontAsk: tự động từ chối mọi thứ không nằm trong allow rule rõ ràng.
+• B. Chế độ acceptEdits: tự duyệt chỉnh sửa file và các lệnh filesystem thông dụng.
+• C. Chế độ plan: giới hạn Claude ở việc đọc và đề xuất kế hoạch, không thực thi.
+• D. Chế độ auto: dựa vào một classifier để duyệt hầu hết hành động theo thời gian thực.
+Đáp án: A
+Câu 165 (chọn 1)
+Trong một phiên debug dài, Claude Code báo lỗi "Autocompact is thrashing: the context refilled to the limit..." ngay sau khi compaction tự động hoàn tất, và dừng thử lại. Nhóm đang yêu cầu Claude đọc toàn bộ file log production 40.000 dòng để tìm nguyên nhân sự cố. Cách hiệu quả nhất để khôi phục và tiếp tục điều tra là gì?
+• A. Tăng CLAUDE_CODE_MAX_RETRIES để Claude Code tiếp tục thử compaction cho tới khi tải xong file log.
+• B. Yêu cầu Claude đọc file log theo từng phần nhỏ, ví dụ một khoảng dòng cụ thể, hoặc giao việc phân tích cho một subagent.
+• C. Đặt DISABLE_AUTO_COMPACT để Claude Code ngừng tóm tắt lịch sử và giữ toàn bộ log.
+• D. Chạy /clear để xóa hội thoại, rồi chỉ dán dòng lỗi cuối cùng vào phiên mới.
+Đáp án: B
+Câu 166 (chọn 1)
+Project của một nhóm dùng MCP server nội bộ để tra cứu ticket. Chạy /mcp thấy server ở trạng thái connected, nhưng Claude báo không có công cụ nào từ server đó và không tra cứu được ticket. Bước tiếp theo đúng để chẩn đoán lỗi là gì?
+• A. Chọn Reconnect cho server trong /mcp; nếu số công cụ vẫn bằng 0, chạy claude --debug mcp để xem stderr của server.
+• B. Sửa .mcp.json để đổi lệnh của server từ đường dẫn tương đối sang tuyệt đối, vì đường dẫn tương đối luôn khiến công cụ không tải được.
+• C. Duyệt lại server trong /mcp, vì MCP server phạm vi project âm thầm ngừng trả công cụ khi lần duyệt một lần hết hạn.
+• D. Khởi động lại Claude Code với claude --safe-mode, vì server báo 0 công cụ khi đang connected luôn bị tắt trong safe mode.
+Đáp án: A
