@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>CCAR-F Claude Agent SDK – Phần 1: 60 câu</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 16px; } /* ~12pt, matches Pearson VUE default exam font size */
+  body {
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    font-size: 1rem;
+    margin: 0;
+    padding: 1.5rem 1rem 3rem;
+    background: #ffffff; /* Pearson VUE default: white background */
+    color: #000000;      /* Pearson VUE default: black text */
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  h1 { color: #03787c; margin-bottom: .25rem; }
+  .subtitle { color: #444; margin-bottom: 1.5rem; font-size: .95rem; }
+
+  #scoreboard {
+    background: #fff;
+    border: 1px solid #d1fae5;
+    border-radius: 14px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    box-shadow: 0 2px 6px rgba(3,120,124,.08);
+    flex-wrap: wrap;
+  }
+  #scoreboard .score-item { text-align: center; }
+  #scoreboard .score-val { font-size: 2rem; font-weight: 700; }
+  #scoreboard .score-lbl { font-size: .8rem; color: #666; text-transform: uppercase; letter-spacing: .04em; }
+  .score-correct .score-val { color: #059669; }
+  .score-wrong .score-val { color: #dc2626; }
+  .score-total .score-val { color: #03787c; }
+  #progress-bar-wrap { flex: 1; min-width: 220px; }
+  #progress-bar { height: 10px; background: #d1fae5; border-radius: 99px; overflow: hidden; margin-bottom: 4px; }
+  #progress-fill { height: 100%; width: 0%; background: #10b981; transition: width .3s; border-radius: 99px; }
+  #progress-text { font-size: .8rem; color: #555; }
+
+  .filter-bar { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .filter-btn { background: #e0f2f1; color: #03787c; border: 1px solid #99f6e4; border-radius: 8px; padding: .3rem .75rem; cursor: pointer; font-size: .85rem; font-weight: 600; }
+  .filter-btn.active { background: #03787c; color: #fff; border-color: #03787c; }
+  .filter-btn:hover { background: #0d9488; color: #fff; }
+
+  .q {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1.25rem 1.4rem 1rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    transition: border-color .2s;
+  }
+  .q.answered-correct { border-color: #34d399; }
+  .q.answered-wrong { border-color: #f87171; }
+  .q.hidden { display: none; }
+
+  .q-header { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+  .q-num { font-weight: 700; color: #03787c; font-size: 1rem; }
+  .badge { font-size: .7rem; padding: .15rem .5rem; border-radius: 6px; font-weight: 600; }
+  .badge-single { background: #dbeafe; color: #1d4ed8; }
+  .badge-multi { background: #fef9c3; color: #92400e; }
+
+  .q-title { margin: 0 0 .9rem 0; font-size: 1rem; font-weight: 600; line-height: 1.55; }
+  .choices { display: flex; flex-direction: column; gap: .45rem; margin-bottom: .85rem; }
+  .opt {
+    display: flex; align-items: flex-start; gap: .6rem;
+    padding: .5rem .75rem;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    cursor: pointer;
+    transition: background .15s;
+    font-size: .95rem;
+    line-height: 1.45;
+    user-select: none;
+  }
+  .opt:hover { background: #f0fdf4; border-color: #6ee7b7; }
+  .opt input { margin-top: 3px; flex-shrink: 0; accent-color: #03787c; }
+  .opt.correct { background: #ecfdf5; border-color: #34d399; }
+  .opt.wrong { background: #fef2f2; border-color: #f87171; }
+  .opt.missed { background: #fff7ed; border-color: #fb923c; }
+
+  .q-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .5rem; }
+  .btn-check, .btn-reveal, .btn-reset {
+    border: none;
+    border-radius: 8px;
+    padding: .4rem .9rem;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: .9rem;
+  }
+  .btn-check { background: #03787c; color: #fff; }
+  .btn-check:hover { background: #014446; }
+  .btn-reveal { background: #e5e7eb; color: #374151; font-weight: 600; }
+  .btn-reveal:hover { background: #d1d5db; }
+  .btn-reset { background: #fff; color: #6b7280; border: 1px solid #d1d5db; font-weight: 600; }
+  .btn-reset:hover { background: #f9fafb; }
+
+  .q-result { font-size: .95rem; font-weight: 700; min-height: 1.4em; }
+  .q-result.ok { color: #065f46; }
+  .q-result.bad { color: #7f1d1d; }
+  .q-result.info { color: #374151; font-weight: 400; }
+
+  .answer-reveal {
+    display: none;
+    background: #f0fdf4;
+    border: 1px solid #6ee7b7;
+    border-radius: 8px;
+    padding: .65rem .85rem;
+    margin-top: .55rem;
+    font-size: .93rem;
+    color: #065f46;
+    line-height: 1.55;
+  }
+  .answer-reveal strong { color: #03787c; }
+
+  .results-summary {
+    background: #fff;
+    border: 1px solid #d1fae5;
+    border-radius: 14px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 6px rgba(3,120,124,.08);
+  }
+  .results-summary-title { margin: 0 0 .6rem 0; font-size: 1rem; color: #03787c; }
+  .summary-row { display: flex; gap: .5rem; align-items: baseline; padding: .3rem 0; flex-wrap: wrap; font-size: .92rem; line-height: 1.5; }
+  .summary-label { font-weight: 700; white-space: nowrap; }
+  .summary-correct .summary-label { color: #059669; }
+  .summary-wrong .summary-label { color: #dc2626; }
+  .summary-unanswered .summary-label { color: #6b7280; }
+  .summary-list { color: #374151; word-break: break-word; }
+
+  /* ===== Responsive: iPhone 11 (414×896) & iPad mini 6 (744×1133) ===== */
+  .q-title, .opt span, .answer-reveal, .summary-list { overflow-wrap: anywhere; }
+  button, .opt { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  body {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-bottom: max(3rem, env(safe-area-inset-bottom));
+  }
+
+  /* Touch screens (iPhone + iPad): finger-sized targets, 16px text in controls */
+  @media (pointer: coarse) {
+    .opt { padding: .8rem .9rem; min-height: 48px; font-size: 1rem; gap: .75rem; }
+    .opt input { width: 20px; height: 20px; margin-top: 1px; }
+    .btn-check, .btn-reveal, .btn-reset { min-height: 44px; padding: .55rem 1.1rem; font-size: 1rem; }
+    .filter-btn { min-height: 40px; padding: .45rem .9rem; font-size: .95rem; }
+  }
+  /* iOS keeps :hover after a tap — cancel hover colours on touch devices */
+  @media (hover: none) {
+    .opt:hover { background: inherit; border-color: #e5e7eb; }
+    .opt.correct:hover { background: #ecfdf5; border-color: #34d399; }
+    .opt.wrong:hover { background: #fef2f2; border-color: #f87171; }
+    .opt.missed:hover { background: #fff7ed; border-color: #fb923c; }
+    .filter-btn:hover { background: #e0f2f1; color: #03787c; }
+    .filter-btn.active:hover { background: #03787c; color: #fff; }
+    .btn-check:hover { background: #03787c; }
+    .btn-reveal:hover { background: #e5e7eb; }
+    .btn-reset:hover { background: #fff; }
+    .opt:not(.correct):not(.wrong):not(.missed):has(input:checked) { background: #f0fdf4; }
+  }
+  /* selected option is visible even without hover */
+  .opt:not(.correct):not(.wrong):not(.missed):has(input:checked) { border-color: #03787c; }
+
+  /* iPad mini portrait and smaller tablets */
+  @media (max-width: 820px) {
+    body { padding-top: 1.25rem; }
+    h1 { font-size: 1.6rem; line-height: 1.3; }
+    #scoreboard { gap: 1.25rem; padding: .9rem 1.1rem; }
+  }
+
+  /* Phones: iPhone 11 portrait (414px) */
+  @media (max-width: 640px) {
+    body {
+      padding-top: .9rem;
+      padding-left: max(.65rem, env(safe-area-inset-left));
+      padding-right: max(.65rem, env(safe-area-inset-right));
+    }
+    h1 { font-size: 1.3rem; line-height: 1.3; margin-top: 0; }
+    .subtitle { font-size: .88rem; line-height: 1.45; margin-bottom: 1rem; }
+
+    #scoreboard {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: .5rem .25rem; padding: .75rem; border-radius: 12px; margin-bottom: 1rem;
+    }
+    #scoreboard .score-val { font-size: 1.4rem; }
+    #scoreboard .score-lbl { font-size: .62rem; letter-spacing: 0; }
+    #progress-bar-wrap { grid-column: 1 / -1; min-width: 0; }
+
+    .results-summary { padding: .8rem .9rem; border-radius: 12px; margin-bottom: 1rem; }
+    .summary-row { flex-direction: column; gap: .1rem; font-size: .88rem; }
+    .summary-label { white-space: normal; }
+
+    .filter-bar { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+    .filter-btn { width: 100%; }
+
+    .q { padding: 1rem .85rem .85rem; border-radius: 12px; margin-bottom: .75rem; }
+    .q-header { flex-wrap: wrap; }
+    .q-title { font-size: 1rem; line-height: 1.5; }
+    .opt { font-size: .97rem; padding: .75rem .75rem; }
+    .q-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .4rem; }
+    .btn-check, .btn-reveal, .btn-reset { width: 100%; padding-left: .4rem; padding-right: .4rem; }
+    .answer-reveal { font-size: .92rem; padding: .65rem .75rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📘 CCAR-F Claude Agent SDK – Phần 1: 60 câu</h1>
+  <p class="subtitle">Bộ đề phần 1/3 — Giữ nguyên thứ tự câu hỏi và đáp án như đề gốc. Chọn đáp án rồi nhấn <strong>Check</strong> để xem kết quả, hoặc <strong>Show answer</strong> để xem đáp án và giải thích.</p>
+
+  <div id="scoreboard">
+    <div class="score-item score-total">
+      <div class="score-val" id="sc-answered">0</div>
+      <div class="score-lbl">Đã trả lời</div>
+    </div>
+    <div class="score-item score-correct">
+      <div class="score-val" id="sc-correct">0</div>
+      <div class="score-lbl">Đúng</div>
+    </div>
+    <div class="score-item score-wrong">
+      <div class="score-val" id="sc-wrong">0</div>
+      <div class="score-lbl">Sai</div>
+    </div>
+    <div class="score-item">
+      <div class="score-val" id="sc-pct" style="color:#03787c">—</div>
+      <div class="score-lbl">Tỉ lệ đúng</div>
+    </div>
+    <div id="progress-bar-wrap">
+      <div id="progress-bar"><div id="progress-fill"></div></div>
+      <div id="progress-text">0 / 60 câu đã trả lời</div>
+    </div>
+  </div>
+
+  <div id="results-summary" class="results-summary">
+    <h3 class="results-summary-title">📊 Bảng kết quả</h3>
+    <div class="summary-row summary-correct">
+      <span class="summary-label">✅ CÂU ĐÚNG (<span id="rs-correct-count">0</span>):</span>
+      <span class="summary-list" id="rs-correct-list">—</span>
+    </div>
+    <div class="summary-row summary-wrong">
+      <span class="summary-label">❌ CÂU SAI (<span id="rs-wrong-count">0</span>):</span>
+      <span class="summary-list" id="rs-wrong-list">—</span>
+    </div>
+    <div class="summary-row summary-unanswered">
+      <span class="summary-label">⬜ CÂU CHƯA TRẢ LỜI (<span id="rs-unanswered-count">0</span>):</span>
+      <span class="summary-list" id="rs-unanswered-list">—</span>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterQuestions('all', this)">Tất cả (60)</button>
+    <button class="filter-btn" onclick="filterQuestions('unanswered', this)">Chưa trả lời</button>
+    <button class="filter-btn" onclick="filterQuestions('correct', this)">Đúng ✓</button>
+    <button class="filter-btn" onclick="filterQuestions('wrong', this)">Sai ✗</button>
+  </div>
+
+  <div class="q" id="q1">
+    <div class="q-header"><span class="q-num">Q1</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">A developer asks the agent to investigate why a specific API endpoint intermittently returns 500 responses. The codebase has 200+ files and the developer doesn't know which components are involved. The agent must trace the error through routing, middleware, business logic, and database layers.<br><br>What task decomposition approach would be most effective?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q1" value="A" /><span>A. Define a fixed sequence of investigation steps upfront—grep for error handlers, then examine middleware, then check database queries, then examine middleware-woven code.</span></label>
+      <label class="opt"><input type="radio" name="q1" value="B" /><span>B. Run parallel worker agents on the file system of four layers, then combine their findings to reconstruct the complete error path.</span></label>
+      <label class="opt"><input type="radio" name="q1" value="C" /><span>C. Have the agent first create a comprehensive plan mapping all code paths through documented components before beginning any exploration or code reading.</span></label>
+      <label class="opt"><input type="radio" name="q1" value="D" /><span>D. Have the agent dynamically generate investigation subtasks based on what it discovers at each step, adapting its exploration plan as new information about the error path emerges.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(1, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(1, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(1)">Reset</button>
+    </div>
+    <div class="q-result" id="result-1"></div>
+    <div class="answer-reveal" id="reveal-1">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> Debugging is adaptive by nature — each file you read changes the most useful next step. Let the agent follow the evidence.<br>- A sai: Surface-level searching is too narrow here because the task depends on richer structural understanding than simple text matching provides.<br>- B sai: This adds coordination overhead and is not justified unless the work is clearly separable into independent subtasks.<br>- C sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.
+    </div>
+  </div>
+
+<div class="q" id="q2">
+    <div class="q-header"><span class="q-num">Q2</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your agent needs to insert a new helper function into the middle of a 150-line utility module, between two existing functions. The Edit tool fails because its old_string parameter cannot find unique text to match – the file has repetitive docstrings, variable names, and structural patterns.<br><br>What's the most reliable way to complete this insertion?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q2" value="A" /><span>A. Use Read to load the file, add the function at the appropriate location, then Write the updated file</span></label>
+      <label class="opt"><input type="radio" name="q2" value="B" /><span>B. Use Bash to append the function definition to the end of the file using heredoc syntax</span></label>
+      <label class="opt"><input type="radio" name="q2" value="C" /><span>C. Use Edit with an extremely long old_string capturing 30+ lines of context to guarantee uniqueness</span></label>
+      <label class="opt"><input type="radio" name="q2" value="D" /><span>D. Use Edit's replace_all parameter to target a common pattern and embed the new function in the replacement text</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(2, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(2, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(2)">Reset</button>
+    </div>
+    <div class="q-result" id="result-2"></div>
+    <div class="answer-reveal" id="reveal-2">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> When old_string cannot find unique text because the file has many repeating patterns, the most reliable way is to read the entire file (Read), edit
+    </div>
+  </div>
+
+<div class="q" id="q3">
+    <div class="q-header"><span class="q-num">Q3</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">An engineer used Claude Code yesterday to investigate authentication flows in a legacy monolith, building up significant context over a 2-hour session. Today she wants to continue that specific investigation. She's worked on three other codebases since then and knows the session was named "auth-deep-dive".<br><br>How should she resume?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q3" value="A" /><span>A. Use --resume auth-deep-dive to load that specific session by name</span></label>
+      <label class="opt"><input type="radio" name="q3" value="B" /><span>B. Use --session-id with the UUID from yesterday's session transcript file</span></label>
+      <label class="opt"><input type="radio" name="q3" value="C" /><span>C. Use --continue to pick up where the most recent conversation left off</span></label>
+      <label class="opt"><input type="radio" name="q3" value="D" /><span>D. Start fresh and re-read the same files</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(3, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(3, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(3)">Reset</button>
+    </div>
+    <div class="q-result" id="result-3"></div>
+    <div class="answer-reveal" id="reveal-3">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> --resume allows resuming a specific session by name. --continue only continues the most recent session (not the session 2 days ago), and --session-id needs a specific UUID, not a name.<br>- B sai: Dumping the full transcript adds noise and makes it harder for the next actor to find the key facts quickly.<br>- C sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- D sai: Starting over throws away useful context that the scenario is trying to preserve, so it adds cost without solving the underlying problem.
+    </div>
+  </div>
+
+<div class="q" id="q4">
+    <div class="q-header"><span class="q-num">Q4</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">An engineer's exploration subagent spent 30 minutes analyzing a legacy payment system, reading 47 files and documenting data flows. The session was interrupted when the engineer's connection dropped. While away, a teammate merged a PR that renamed two utility functions. The engineer wants to continue the same exploration.<br><br>What's the most effective approach?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q4" value="A" /><span>A. Resume the subagent from its previous transcript without mentioning the changes–the architecture understanding remains valid.</span></label>
+      <label class="opt"><input type="radio" name="q4" value="B" /><span>B. Launch a fresh subagent and include the prior transcript in the initial prompt for context.</span></label>
+      <label class="opt"><input type="radio" name="q4" value="C" /><span>C. Launch a fresh subagent with a summary of prior findings.</span></label>
+      <label class="opt"><input type="radio" name="q4" value="D" /><span>D. Resume the subagent from its previous transcript and inform it about the renamed functions.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(4, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(4, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(4)">Reset</button>
+    </div>
+    <div class="q-result" id="result-4"></div>
+    <div class="answer-reveal" id="reveal-4">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> Continuing from the old transcript with updated information about renamed functions is optimal: keep the accumulated 30 minutes of architectural context intact, while notifying agents about specific changes to avoid re-analyzing from scratch.<br>- A sai: Resuming without explicitly incorporating the new changes risks carrying stale assumptions forward into the next step.<br>- B sai: Prompt wording alone is not enough here, because the scenario needs a stronger structural mechanism than instructions by themselves can provide.<br>- C sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.
+    </div>
+  </div>
+
+<div class="q" id="q5">
+    <div class="q-header"><span class="q-num">Q5</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your agent has spent 25 minutes exploring a game engine's rendering subsystem–reading shader code, buffer management, and frame synchronization logic. An engineer now asks it to understand how the physics engine integrates with rendering for collision debug overlays. You notice recent responses reference "typical rendering patterns" rather than the specific VulkanPipeline and FrameGraph classes it discovered earlier.<br><br>What's the most effective approach?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q5" value="A" /><span>A. Continue in the current context with more targeted prompts referencing the specific classes by name.</span></label>
+      <label class="opt"><input type="radio" name="q5" value="B" /><span>B. Spawn a sub-agent to explore physics independently, then manually synthesize its findings with the rendering knowledge accumulated in the main conversation.</span></label>
+      <label class="opt"><input type="radio" name="q5" value="C" /><span>C. Use /clear to reset context completely, then start fresh with physics exploration using file paths from the project's CLAUDE.md.</span></label>
+      <label class="opt"><input type="radio" name="q5" value="D" /><span>D. Summarize key rendering findings, then spawn a sub-agent for physics exploration with that summary in its initial context.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(5, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(5, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(5)">Reset</button>
+    </div>
+    <div class="q-result" id="result-5"></div>
+    <div class="answer-reveal" id="reveal-5">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> The generic "typical rendering patterns" responses signal context degradation from a long, bloated session, so the fix is to compact the valuable rendering knowledge into a summary and hand it to a sub-agent with a fresh context for the physics task. This follows Anthropic's context-management best practice of summarization plus sub-agents with clean contexts, preserving the specific VulkanPipeline/FrameGraph findings that the integration task depends on, unlike A (loses knowledge), B (sub-agent lacks needed rendering context and synthesis happens in the degraded context), or D (continues in a degraded context).<br>- A sai: Prompt wording alone is not enough here, because the scenario needs a stronger structural mechanism than instructions by themselves can provide.<br>- C sai: Resetting context can throw away useful information and does not by itself create a better investigation strategy.
+    </div>
+  </div>
+
+<div class="q" id="q6">
+    <div class="q-header"><span class="q-num">Q6</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">An engineer asks the agent to find all callers of a function before removing it. The function is defined in a core library but is also exposed through wrapper modules that rename the function for domain-specific use (e.g., calculateTax in the library becomes computeOrderTax in the orders module).<br><br>What exploration strategy will most reliably identify all callers?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q6" value="A" /><span>A. Use Grep to search for the function's original name across the codebase.</span></label>
+      <label class="opt"><input type="radio" name="q6" value="B" /><span>B. Search for the function name in project documentation to understand intended usage patterns and navigate to documented integration points.</span></label>
+      <label class="opt"><input type="radio" name="q6" value="C" /><span>C. Use Grep to find all files that import from the library or wrapper modules, then read each file to check whether it uses the function.</span></label>
+      <label class="opt"><input type="radio" name="q6" value="D" /><span>D. Read the library and wrapper modules to identify all exposed names for the function, then Grep for each name across the codebase.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(6, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(6, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(6)">Reset</button>
+    </div>
+    <div class="q-result" id="result-6"></div>
+    <div class="answer-reveal" id="reveal-6">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> Because the function is exposed through many wrapper modules with different names, it is necessary to determine ALL names (original + aliases in wrappers), then Grep each name. Only Grep the original name (B) will miss callers using wrappers.<br>- A sai: Surface-level searching is too narrow here because the task depends on richer structural understanding than simple text matching provides.<br>- B sai: Documentation may give useful background, but it is not a reliable way to discover every real caller or usage path in code.<br>- C sai: Surface-level searching is too narrow here because the task depends on richer structural understanding than simple text matching provides.
+    </div>
+  </div>
+
+<div class="q" id="q7">
+    <div class="q-header"><span class="q-num">Q7</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">During testing, you observe that in extended exploration sessions (30+ minutes), the agent starts giving inconsistent answers about code structure it discussed earlier. Engineers report having to repeat context about modules they've already explored.<br><br>What's the most effective approach to address this?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q7" value="A" /><span>A. Have the agent maintain a scratchpad file that records key findings, referencing it for subsequent questions.</span></label>
+      <label class="opt"><input type="radio" name="q7" value="B" /><span>B. Switch to a higher-capacity model tier to provide more context window space for accumulated exploration data.</span></label>
+      <label class="opt"><input type="radio" name="q7" value="C" /><span>C. Implement automatic context clearing every 15 minutes to ensure the agent starts with fresh, uncontaminated context.</span></label>
+      <label class="opt"><input type="radio" name="q7" value="D" /><span>D. Create summaries of all source files before exploration begins, loading only these compressed representations into context.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(7, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(7, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(7)">Reset</button>
+    </div>
+    <div class="q-result" id="result-7"></div>
+    <div class="answer-reveal" id="reveal-7">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> Context window is limited and after 30+ minutes, old information is pushed out. Maintain a scratchpad file to record key findings so the agent can refer back to them without depending on memory in the context.<br>- B sai: Changing model size affects capacity or cost, but it does not directly fix the workflow mistake described in the question.<br>- C sai: Clearing context blindly removes useful information and treats the symptom rather than designing a better way to preserve what matters.<br>- D sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.
+    </div>
+  </div>
+
+<div class="q" id="q8">
+    <div class="q-header"><span class="q-num">Q8</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">After adding an MCP server with specialized code refactoring tools (extract_function, rename_variable, inline_function), you notice the agent still uses basic text manipulation via Write and Bash sed commands for refactoring tasks. The MCP server is connected and working. Examining the configuration, you find each MCP tool has a minimal description like "extract_function: extracts a function from code."<br><br>What's the most effective way to improve adoption of the MCP refactoring tools?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q8" value="A" /><span>A. Enhance the MCP tool descriptions to explain when each tool is preferable to text manipulation and clarify expected inputs and outputs.</span></label>
+      <label class="opt"><input type="radio" name="q8" value="B" /><span>B. Implement a request classifier that detects refactoring intent and automatically routes those requests to the MCP server before the agent processes them.</span></label>
+      <label class="opt"><input type="radio" name="q8" value="C" /><span>C. Remove the Write tool from the agent's configuration for refactoring sessions so it must use the MCP tools for code modifications.</span></label>
+      <label class="opt"><input type="radio" name="q8" value="D" /><span>D. Accept this as expected behavior since simpler tools like sed are more predictable than specialized refactoring tools.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(8, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(8, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(8)">Reset</button>
+    </div>
+    <div class="q-result" id="result-8"></div>
+    <div class="answer-reveal" id="reveal-8">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> Tool selection is driven by the descriptions Claude sees. When the MCP tools say 'extracts a function from code' and Write/sed come with rich documentation, Claude picks Write/sed. Beef up the descriptions.<br>- B sai: This still leaves the critical decision to model discretion, which is exactly what the scenario says is failing.<br>- C sai: Forcing tool use by removing alternatives may change behavior, but it does not solve the real issue of helping the agent understand when the specialized tool is appropriate.<br>- D sai: Treating the behavior as acceptable leaves the adoption problem unsolved instead of improving the agent’s decision-making.
+    </div>
+  </div>
+
+<div class="q" id="q9">
+    <div class="q-header"><span class="q-num">Q9</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">An engineer asks the agent to investigate error handling in a legacy payment processing module spanning 15 files. After reading the first 8 files, the agent's responses are becoming noticeably less accurate—it's forgetting previously discovered code patterns and hasn't yet located all test files or traced the complete data flow.<br><br>What's the most effective approach to complete this investigation?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q9" value="A" /><span>A. Spawn a subagent to explore the remaining files, providing a summary of discovered patterns as its initial context.</span></label>
+      <label class="opt"><input type="radio" name="q9" value="B" /><span>B. Close the current context with /clear and start fresh, re-reading only the most critical files.</span></label>
+      <label class="opt"><input type="radio" name="q9" value="C" /><span>C. Document a summary of findings so far in a file, then start fresh with a new context using that summary as reference.</span></label>
+      <label class="opt"><input type="radio" name="q9" value="D" /><span>D. Use Grep to search for specific function names across remaining files, reducing the content loaded into context.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(9, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(9, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(9)">Reset</button>
+    </div>
+    <div class="q-result" id="result-9"></div>
+    <div class="answer-reveal" id="reveal-9">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> When the agent is losing context after reading too many files, spawning a new subagent with a summary of the current findings is the optimal way to continue the investigation. The main agent coordinates while the subagent explores with clean context.<br>- B sai: Starting over throws away useful context that the scenario is trying to preserve, so it adds cost without solving the underlying problem.<br>- C sai: Starting over throws away useful context that the scenario is trying to preserve, so it adds cost without solving the underlying problem.<br>- D sai: Surface-level searching is too narrow here because the task depends on richer structural understanding than simple text matching provides.
+    </div>
+  </div>
+
+<div class="q" id="q10">
+    <div class="q-header"><span class="q-num">Q10</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">An engineer used the agent yesterday to analyze a legacy authentication module, identifying two distinct refactoring approaches: extracting a microservice versus refactoring in-place. Today, they want to explore both approaches in depth–having the agent propose specific code changes for each–before deciding which to implement.<br><br>What's the most effective way to structure this exploration?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q10" value="A" /><span>A. Start two fresh sessions, manually providing a summary of yesterday's analysis findings to establish context.</span></label>
+      <label class="opt"><input type="radio" name="q10" value="B" /><span>B. Use fork_session to create two branches from yesterday's analysis, exploring one approach in each fork.</span></label>
+      <label class="opt"><input type="radio" name="q10" value="C" /><span>C. Resume yesterday's session to explore the first approach, then start a new session for the second, manually recreating the original context.</span></label>
+      <label class="opt"><input type="radio" name="q10" value="D" /><span>D. Resume yesterday's session and explore both approaches sequentially within the same conversation thread.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(10, ['B'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(10, ['B'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(10)">Reset</button>
+    </div>
+    <div class="q-result" id="result-10"></div>
+    <div class="answer-reveal" id="reveal-10">
+      <strong>Đáp án đúng: B</strong><br><br><strong>Giải thích:</strong> fork_session allows creating two branches from the same analysis point, each branch exploring a different approach without affecting each other, while keeping the entire context from the previous session intact.<br>- A sai: Fresh sessions lose the advantage of the accumulated context you already have and create unnecessary rework.<br>- C sai: Resuming without explicitly incorporating the new changes risks carrying stale assumptions forward into the next step.<br>- D sai: Resuming without explicitly incorporating the new changes risks carrying stale assumptions forward into the next step.
+    </div>
+  </div>
+
+<div class="q" id="q11">
+    <div class="q-header"><span class="q-num">Q11</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your agent has analyzed a complex service module–reading 23 source files, tracing request flows, and identifying error handling patterns. A developer wants to compare two testing strategies before committing to one: end-to-end tests with mocked external services vs. snapshot tests capturing expected outputs. They need to independently develop both approaches to evaluate trade-offs.<br><br>How should you manage the sessions?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q11" value="A" /><span>A. Resume the analysis session with fork_session enabled, creating a separate branch for each testing strategy.</span></label>
+      <label class="opt"><input type="radio" name="q11" value="B" /><span>B. Start two fresh sessions, having each re-read the relevant source files before beginning.</span></label>
+      <label class="opt"><input type="radio" name="q11" value="C" /><span>C. Export the analysis session's key findings to a file, then create two new sessions that reference this file.</span></label>
+      <label class="opt"><input type="radio" name="q11" value="D" /><span>D. Continue in the original session, developing end-to-end tests first, then snapshot tests sequentially.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(11, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(11, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(11)">Reset</button>
+    </div>
+    <div class="q-result" id="result-11"></div>
+    <div class="answer-reveal" id="reveal-11">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> fork_session allows creating two branches from the same analysis point, each branch develops an independent testing strategy without affecting each other, while keeping the entire context from the analysis session intact.<br>- B sai: Starting over throws away useful context that the scenario is trying to preserve, so it adds cost without solving the underlying problem.<br>- C sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.<br>- D sai: Handling both paths sequentially misses the point of keeping the branches separate and makes comparison or independent exploration harder.
+    </div>
+  </div>
+
+<div class="q" id="q12">
+    <div class="q-header"><span class="q-num">Q12</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your codebase exploration tool stores session IDs to allow engineers to continue investigations across work sessions. An engineer spent an hour yesterday analyzing a legacy authentication module, building context about its architecture and dependencies. They want to continue today. The session ID is valid, but version control shows 3 of the 12 files the agent previously read were modified overnight by a teammate's merge.<br><br>What approach best balances efficiency and accuracy?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q12" value="A" /><span>A. Start a fresh session to ensure the agent works with current codebase state without stale assumptions</span></label>
+      <label class="opt"><input type="radio" name="q12" value="B" /><span>B. Resume the session and immediately have the agent re-read all 12 previously analyzed files</span></label>
+      <label class="opt"><input type="radio" name="q12" value="C" /><span>C. Resume the session and inform the agent which specific files changed for targeted re-analysis</span></label>
+      <label class="opt"><input type="radio" name="q12" value="D" /><span>D. Resume the session without informing the agent about the changed files</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(12, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(12, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(12)">Reset</button>
+    </div>
+    <div class="q-result" id="result-12"></div>
+    <div class="answer-reveal" id="reveal-12">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> Resume session + notification of changed files is the most balanced way: keep the context of the 9 files unchanged (avoid costly re-reads), and update the agent about new changes to ensure accuracy.<br>- A sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- B sai: Starting over throws away useful context that the scenario is trying to preserve, so it adds cost without solving the underlying problem.<br>- D sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.
+    </div>
+  </div>
+
+<div class="q" id="q13">
+    <div class="q-header"><span class="q-num">Q13</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">An engineer asks the agent to understand how the caching layer works before adding a new cache invalidation trigger. After initial Grep searches, the agent has identified that caching logic spans 15 files including decorators, middleware, and service classes (~8,000 lines total).<br><br>What's the most effective next step for building understanding while managing context constraints?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q13" value="A" /><span>A. Use Grep to search for "invalidate" and "expire" patterns across all files, then Read only those specific line ranges with minimal surrounding context.</span></label>
+      <label class="opt"><input type="radio" name="q13" value="B" /><span>B. Analyze imports and class hierarchies to identify the base cache class, Read that file to understand the interface, then trace specific invalidation implementations.</span></label>
+      <label class="opt"><input type="radio" name="q13" value="C" /><span>C. Use the Read tool to sequentially load all 15 files, building complete understanding across the full caching implementation.</span></label>
+      <label class="opt"><input type="radio" name="q13" value="D" /><span>D. Use Glob to find files matching common caching patterns (cache.py, caching/), prioritize the largest files by reading them first, then check smaller files for gaps.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(13, ['B'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(13, ['B'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(13)">Reset</button>
+    </div>
+    <div class="q-result" id="result-13"></div>
+    <div class="answer-reveal" id="reveal-13">
+      <strong>Đáp án đúng: B</strong><br><br><strong>Giải thích:</strong> Starting from the class hierarchy to find the base cache class, reading the interface, then trace implementations is the most effective way. Avoid reading all 15 files (too much context) or just searching for patterns (lacking architectural context).<br>- A sai: Surface-level searching is too narrow here because the task depends on richer structural understanding than simple text matching provides.<br>- C sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- D sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.
+    </div>
+  </div>
+
+<div class="q" id="q14">
+    <div class="q-header"><span class="q-num">Q14</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">An engineer who just joined the team asks the agent to help them understand the authentication and authorization architecture before making security improvements. The codebase has 800+ files across multiple services.<br><br>What exploration strategy will most effectively build understanding, given Claude built-in tools and context limits?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q14" value="A" /><span>A. Read any CLAUDE.md and README files first, then ask the engineer to specify which 10-15 files are most important for understanding the auth system.</span></label>
+      <label class="opt"><input type="radio" name="q14" value="B" /><span>B. Read all files containing "auth", "login", "permission", or "token" in their content or filename.</span></label>
+      <label class="opt"><input type="radio" name="q14" value="C" /><span>C. Launch parallel subagents to explore different services simultaneously, then synthesize their findings into an architectural overview.</span></label>
+      <label class="opt"><input type="radio" name="q14" value="D" /><span>D. Use Grep to find authentication entry points, read those files, then follow imports and function calls to map the auth flow incrementally.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(14, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(14, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(14)">Reset</button>
+    </div>
+    <div class="q-result" id="result-14"></div>
+    <div class="answer-reveal" id="reveal-14">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> With a codebase of 800+ files, incremental exploration from entry points and by imports is the most effective way to build structured understanding without being overwhelmed by context. Reading all related files (B) would consume too much context.<br>- A sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- B sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- C sai: This adds coordination overhead and is not justified unless the work is clearly separable into independent subtasks.
+    </div>
+  </div>
+
+<div class="q" id="q15">
+    <div class="q-header"><span class="q-num">Q15</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">After integrating a local MCP server providing code analysis tools (analyze_dependencies, find_dead_code, calculate_complexity), you notice the agent continues to use Grep to inspect dependencies even when users explicitly ask about "code dependencies". Tool definitions reveal: analyze_dependencies returns a dependency graph by analyzing imports.<br><br>What's the most effective approach to improve the agent's selection of MCP tools?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q15" value="A" /><span>A. Split analyze_dependencies into granular tools: list_imports, detect_transitive_deps, identify_circular_deps to avoid overlap with Grep.</span></label>
+      <label class="opt"><input type="radio" name="q15" value="B" /><span>B. Remove Grep from the available tools to eliminate functional overlap.</span></label>
+      <label class="opt"><input type="radio" name="q15" value="C" /><span>C. Expand MCP tool descriptions and outputs–e.g., "Builds dependency graph with list_imports, direct_circular_deps"–to clearly distinguish dependencies and cycle analysis from Grep.</span></label>
+      <label class="opt"><input type="radio" name="q15" value="D" /><span>D. Add routing questions to the system prompt specifying that dependency-related questions should use MCP tools rather than Grep.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(15, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(15, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(15)">Reset</button>
+    </div>
+    <div class="q-result" id="result-15"></div>
+    <div class="answer-reveal" id="reveal-15">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> Agents do not use MCP tools because the tool descriptions are not detailed enough to distinguish when to use them versus Grep. Expand descriptions with specific output examples to help agents understand and choose the right tool.<br>- A sai: Surface-level searching is too narrow here because the task depends on richer structural understanding than simple text matching provides.<br>- B sai: Surface-level searching is too narrow here because the task depends on richer structural understanding than simple text matching provides.<br>- D sai: Surface-level searching is too narrow here because the task depends on richer structural understanding than simple text matching provides.
+    </div>
+  </div>
+
+<div class="q" id="q16">
+    <div class="q-header"><span class="q-num">Q16</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your extraction pipeline processes contracts that frequently include amendments. When a contract contains both original terms and later amendments (e.g., original clause specifies "30-day payment terms" while Amendment 1 changes this to "45 days"), the model inconsistently extracts one value or the other with no indication of which applies.<br><br>What's the most effective approach to improve extraction accuracy for documents with amendments?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q16" value="A" /><span>A. Redesign the schema so amended fields capture multiple values, each with source location and effective date.</span></label>
+      <label class="opt"><input type="radio" name="q16" value="B" /><span>B. Preprocess documents with a classifier that identifies and removes superseded sections before the main extraction step.</span></label>
+      <label class="opt"><input type="radio" name="q16" value="C" /><span>C. Add prompt instructions to always extract the most recent amendment value and ignore superseded original terms.</span></label>
+      <label class="opt"><input type="radio" name="q16" value="D" /><span>D. Implement post-extraction validation using pattern matching to detect amendments and flag those extractions for manual review.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(16, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(16, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(16)">Reset</button>
+    </div>
+    <div class="q-result" id="result-16"></div>
+    <div class="answer-reveal" id="reveal-16">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> When a document has both original terms and amendments, the schema should capture both values ​​along with effective date and source location. This preserves complete information and allows downstream systems to decide for themselves which values ​​to apply.<br>- C sai: Prompt wording alone is not enough here, because the scenario needs a stronger structural mechanism than instructions by themselves can provide.<br>- D sai: This defers the problem rather than solving the system behavior that caused it.
+    </div>
+  </div>
+
+<div class="q" id="q17">
+    <div class="q-header"><span class="q-num">Q17</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">After deployment, you find that 12% of extractions contain semantic errors that pass JSON schema validation (e.g., a duration like "30 minutes" incorrectly placed in an ingredient quantity field). Human reviewers have capacity to check only 20% of extractions.<br><br>Which approach most effectively allocates reviewer attention?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q17" value="A" /><span>A. Have the model output field-level confidence scores, then calibrate review thresholds using a labeled validation set.</span></label>
+      <label class="opt"><input type="radio" name="q17" value="B" /><span>B. Randomly sample 20% of extractions for review, using corrections to track accuracy and identify error patterns.</span></label>
+      <label class="opt"><input type="radio" name="q17" value="C" /><span>C. Review all extractions from documents with formatting anomalies such as unusual layouts or mixed content types.</span></label>
+      <label class="opt"><input type="radio" name="q17" value="D" /><span>D. Prioritize review of all extractions where required fields are empty or explicitly marked as not found.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(17, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(17, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(17)">Reset</button>
+    </div>
+    <div class="q-result" id="result-17"></div>
+    <div class="answer-reveal" id="reveal-17">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> Semantic errors are difficult to detect through schema validation. To optimize 20% reviewer capacity, model output field-level confidence scores and then use labeled validation set to find the optimal threshold, focusing review on extractions with low confidence.<br>- B sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- C sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- D sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.
+    </div>
+  </div>
+
+<div class="q" id="q18">
+    <div class="q-header"><span class="q-num">Q18</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your extraction pipeline processes invoices and extracts line items, tax amounts, and grand totals. You discover that 8% of documents have extracted line item amounts that don't sum to the extracted grand total—the downstream accounting system has been detecting mismatches.<br><br>What's the most effective improvement?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q18" value="A" /><span>A. Implement post-processing that automatically adjusts line item amounts when the extracted total doesn't match the sum.</span></label>
+      <label class="opt"><input type="radio" name="q18" value="B" /><span>B. Add few-shot examples to the system prompt where extracted line items correctly sum to demonstrate the desired extraction behavior.</span></label>
+      <label class="opt"><input type="radio" name="q18" value="C" /><span>C. Add a calculated_total field where the model extracts line items independently, then validate totals alongside a is_total_consistent boolean flag for human review when values differ.</span></label>
+      <label class="opt"><input type="radio" name="q18" value="D" /><span>D. Extract line items and totals independently, then use a separate validation model to reconcile discrepancies.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(18, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(18, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(18)">Reset</button>
+    </div>
+    <div class="q-result" id="result-18"></div>
+    <div class="answer-reveal" id="reveal-18">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> Add the calculated_total field so the model can self-validate by calculating the total from line items and comparing with the grand total, combined with a boolean flag to flag cases that need review. This method detects mismatches right in the extraction step.<br>- B sai: Examples may improve behavior at the margin, but they do not address the deeper control or architecture issue behind this failure.
+    </div>
+  </div>
+
+<div class="q" id="q19">
+    <div class="q-header"><span class="q-num">Q19</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your pipeline uses a tool called extract_metadata with a JSON schema for paper details. During testing, the agent sometimes fails to call extract_metadata because it wants to provide direct answers.<br><br>What's the most reliable way to ensure metadata extraction always happens first?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q19" value="A" /><span>A. Set tool_choice to "auto" in the API call, combined with tools so that Claude always prioritizes metadata before any other tool calls.</span></label>
+      <label class="opt"><input type="radio" name="q19" value="B" /><span>B. Set tool_choice to "auto" and reorder the tool definitions placing extract_metadata first since Claude prioritizes earlier-listed tools.</span></label>
+      <label class="opt"><input type="radio" name="q19" value="C" /><span>C. Set tool_choice to type "any" so Claude must use a tool, combined with system prompt instructions to call extract_metadata first.</span></label>
+      <label class="opt"><input type="radio" name="q19" value="D" /><span>D. Set tool_choice to type "tool", name "extract_metadata" and process the enrichment requests in subsequent turns after receiving the extracted metadata.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(19, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(19, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(19)">Reset</button>
+    </div>
+    <div class="q-result" id="result-19"></div>
+    <div class="answer-reveal" id="reveal-19">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> Using tool_choice with type "tool" and name "extract_metadata" forces Claude to call the correct tool first. After receiving metadata, enrichment requests are processed in subsequent turns. This is the only way that is 100% guaranteed.<br>- A sai: Leaving the choice on auto still keeps the critical decision in the same place that is already failing.<br>- B sai: This still leaves the critical decision to model discretion, which is exactly what the scenario says is failing.<br>- C sai: Prompt wording alone is not enough here, because the scenario needs a stronger structural mechanism than instructions by themselves can provide.
+    </div>
+  </div>
+
+<div class="q" id="q20">
+    <div class="q-header"><span class="q-num">Q20</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">After your daily batch of 10,000 documents completes, 300 documents (3%) failed with "context_length_exceeded" errors. The results file identifies each failure by custom_id.<br><br>What's the most cost-effective approach to process these failures?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q20" value="A" /><span>A. Resubmit only the 300 failed documents after chunking them into smaller pieces, then combine the partial extractions</span></label>
+      <label class="opt"><input type="radio" name="q20" value="B" /><span>B. Resubmit the entire 10,000 document batch using a model tier with a larger context window</span></label>
+      <label class="opt"><input type="radio" name="q20" value="C" /><span>C. Increase the max_tokens parameter for the 300 failed documents and resubmit them in a new batch</span></label>
+      <label class="opt"><input type="radio" name="q20" value="D" /><span>D. Reprocess the entire batch with prompt caching enabled to reduce the cost of retrying requests with identical system prompts</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(20, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(20, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(20)">Reset</button>
+    </div>
+    <div class="q-result" id="result-20"></div>
+    <div class="answer-reveal" id="reveal-20">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> context_length_exceeded is an error because the input is too long, not the output. Just resubmit 300 failed documents after chunking them into smaller pieces. No need to reprocess all 10,000 documents or increase max_tokens.<br>- B sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.<br>- C sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.<br>- D sai: This is incorrect because retrying by itself does not resolve the underlying cause unless the failure is clearly transient.
+    </div>
+  </div>
+
+<div class="q" id="q21">
+    <div class="q-header"><span class="q-num">Q21</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your extraction system parses e-commerce product descriptions to extract specifications like dimensions, weight, and materials into JSON. Despite having a well-defined schema, the model inconsistently extracts the "materials" field–sometimes returning "cotton blend", other times "Cotton/Polyester mix", and occasionally omitting the field when material information is clearly present in the source.<br><br>What's the most effective way to improve extraction consistency?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q21" value="A" /><span>A. Make the "materials" field required instead of optional in the schema to force the model to always extract a value</span></label>
+      <label class="opt"><input type="radio" name="q21" value="B" /><span>B. Switch to a more capable model tier since inconsistent extraction indicates insufficient model capability</span></label>
+      <label class="opt"><input type="radio" name="q21" value="C" /><span>C. Set temperature to 0 to eliminate randomness and ensure deterministic outputs</span></label>
+      <label class="opt"><input type="radio" name="q21" value="D" /><span>D. Add few-shot examples showing 2-3 complete input-output pairs with standardized material description formats</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(21, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(21, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(21)">Reset</button>
+    </div>
+    <div class="q-result" id="result-21"></div>
+    <div class="answer-reveal" id="reveal-21">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> Inconsistency in extraction is often due to the lack of specific examples of standard formats. Few-shot examples with standardized material descriptions teach the model to format output properly, more effectively than setting temperature=0 or making field required.<br>- A sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- B sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- C sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.
+    </div>
+  </div>
+
+<div class="q" id="q22">
+    <div class="q-header"><span class="q-num">Q22</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your system extracts event metadata (date, location, organizer, attendee_count) from news articles using a JSON schema with all nullable fields. During evaluation, you observe the model frequently generates plausible but incorrect values for fields not mentioned in the article–for example, outputting "500" for attendee_count when the source contains no attendance information.<br><br>What's the most effective way to reduce these false extractions?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q22" value="A" /><span>A. Add prompt instructions to return null for any field where information is not directly stated in the source.</span></label>
+      <label class="opt"><input type="radio" name="q22" value="B" /><span>B. Upgrade to a more capable model tier with improved instruction-following to reduce hallucination tendencies.</span></label>
+      <label class="opt"><input type="radio" name="q22" value="C" /><span>C. Add a post-processing step using a second LLM call to verify each extracted value exists in the source document.</span></label>
+      <label class="opt"><input type="radio" name="q22" value="D" /><span>D. Make all schema fields required (non-nullable) with strict validation rules to ensure the model only outputs verifiable data.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(22, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(22, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(22)">Reset</button>
+    </div>
+    <div class="q-result" id="result-22"></div>
+    <div class="answer-reveal" id="reveal-22">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> Model hallucinating probable values ​​for fields are not present in the source due to lack of clear 'no information' instructions. Adding explicit instruction 'return null if the information is not directly in the source' directly solves the problem.<br>- B sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- C sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- D sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.
+    </div>
+  </div>
+
+<div class="q" id="q23">
+    <div class="q-header"><span class="q-num">Q23</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">After implementing tool use with strict schema definitions, JSON syntax errors are eliminated, but 5% of extractions still have valid JSON with empty arrays or null values for required fields like citations and methodology. Spot-checking reveals that source documents contain this information, but in varied formats–inline citations vs. bibliographies, methodology sections vs. details embedded in introductions.<br><br>What's the most effective way to address these failures?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q23" value="A" /><span>A. Implement retry logic that re-sends requests when validation detects empty required fields.</span></label>
+      <label class="opt"><input type="radio" name="q23" value="B" /><span>B. Add few-shot examples demonstrating extractions from documents with varied structures–showing how to identify citations in different formats and locate methodology details across section types.</span></label>
+      <label class="opt"><input type="radio" name="q23" value="C" /><span>C. Build a regex-based post-processing layer that scans source documents for citation patterns and methodology keywords, populating empty fields when the model fails to extract.</span></label>
+      <label class="opt"><input type="radio" name="q23" value="D" /><span>D. Modify your schema to make citations and methodology optional, and flag incomplete records for manual review rather than failing validation.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(23, ['B'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(23, ['B'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(23)">Reset</button>
+    </div>
+    <div class="q-result" id="result-23"></div>
+    <div class="answer-reveal" id="reveal-23">
+      <strong>Đáp án đúng: B</strong><br><br><strong>Giải thích:</strong> Since the same information appears in many different formats (inline vs bibliography, section vs embedded), these few-shot examples showing how to identify and extract from these formats are the most effective way to improve extraction.<br>- A sai: This is incorrect because retrying by itself does not resolve the underlying cause unless the failure is clearly transient.<br>- C sai: Surface-level searching is too narrow here because the task depends on richer structural understanding than simple text matching provides.<br>- D sai: Manual review can be useful as a fallback, but it does not solve the system behavior that the question is asking you to improve.
+    </div>
+  </div>
+
+<div class="q" id="q24">
+    <div class="q-header"><span class="q-num">Q24</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your extraction system implements automatic retries when validation fails. On each retry, the specific validation error is appended to the prompt. This retry-with-error-feedback approach resolves most failures within 2-3 attempts<br><br>For which failure pattern would additional retries be LEAST effective?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q24" value="A" /><span>A. The model extracts keywords as a nested object organized by category when the schema requires a flat array of strings</span></label>
+      <label class="opt"><input type="radio" name="q24" value="B" /><span>B. The model extracts dates as ISO 8601 datetime strings ("2023-03-15T00:00:00Z") when the schema requires only the date portion (YYYY-MM-DD)</span></label>
+      <label class="opt"><input type="radio" name="q24" value="C" /><span>C. The model extracts "et al." for co-authors when the full list exists only in an external document not in the input</span></label>
+      <label class="opt"><input type="radio" name="q24" value="D" /><span>D. The model extracts citation counts as locale-formatted strings ("1,234") when the schema requires integers</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(24, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(24, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(24)">Reset</button>
+    </div>
+    <div class="q-result" id="result-24"></div>
+    <div class="answer-reveal" id="reveal-24">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> No amount of retrying teaches the model information that isn't in the input. Retry-with-error-feedback only fixes mistakes the model could have gotten right from the source.<br>- A sai: Surface-level searching is too narrow here because the task depends on richer structural understanding than simple text matching provides.<br>- B sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.<br>- D sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.
+    </div>
+  </div>
+
+<div class="q" id="q25">
+    <div class="q-header"><span class="q-num">Q25</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your extraction pipeline processes restaurant menus and must output structured JSON with fields for item names, descriptions, prices, and dietary tags. Some menus use inconsistent formatting–prices as "$12" vs "12.00", dietary info as icons vs text.<br><br>What's the most reliable approach?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q25" value="A" /><span>A. Define a strict output schema and include format normalization rules in your prompt.</span></label>
+      <label class="opt"><input type="radio" name="q25" value="B" /><span>B. Request multiple extraction attempts per document and select the most common format.</span></label>
+      <label class="opt"><input type="radio" name="q25" value="C" /><span>C. Use separate extraction calls for each field to ensure consistent handling of each type.</span></label>
+      <label class="opt"><input type="radio" name="q25" value="D" /><span>D. Extract data as-is and normalize formats in post-processing code after Claude returns.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(25, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(25, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(25)">Reset</button>
+    </div>
+    <div class="q-result" id="result-25"></div>
+    <div class="answer-reveal" id="reveal-25">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> For menus with inconsistent formatting, combining strict output schema (structure) with normalization rules right in the prompt (for example: 'prices as float without currency symbol') normalize right in the extraction step, is the most effective and simple.<br>- B sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- C sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- D sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.
+    </div>
+  </div>
+
+<div class="q" id="q26">
+    <div class="q-header"><span class="q-num">Q26</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your extraction uses tool use with a JSON schema where property_type is defined as an enum: ['house', 'apartment', 'condo', 'townhouse']. After deployment, 8% of extractions fail schema validation. Investigation reveals listings mention many uncommon property types –"studio", "loft", "duplex", "mobile home", "tiny house", "converted warehouse"–and new types continue appearing regularly.<br><br>What's the most effective long-term solution?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q26" value="A" /><span>A. Change property_type from an enum to a free-form string and implement a normalization step in post-processing.</span></label>
+      <label class="opt"><input type="radio" name="q26" value="B" /><span>B. Continuously expand the enum to include newly observed property types and add monitoring for additional edge cases.</span></label>
+      <label class="opt"><input type="radio" name="q26" value="C" /><span>C. Add few-shot examples to your prompt demonstrating how to map unexpected property types to the closest existing enum value.</span></label>
+      <label class="opt"><input type="radio" name="q26" value="D" /><span>D. Add an "other" value to your enum with a separate property_type_detail string field for specifics when "other" is selected.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(26, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(26, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(26)">Reset</button>
+    </div>
+    <div class="q-result" id="result-26"></div>
+    <div class="answer-reveal" id="reveal-26">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> Because new property types constantly appear, hard enums will always be outdated. Adding 'other' value with its own property_type_detail field allows handling all current and future edge cases without constantly updating the enum.<br>- A sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- B sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- C sai: Examples may improve behavior at the margin, but they do not address the deeper control or architecture issue behind this failure.
+    </div>
+  </div>
+
+<div class="q" id="q27">
+    <div class="q-header"><span class="q-num">Q27</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your system has been operating with 100% human review for 3 months. Analysis shows that extractions with model confidence &gt;90% have 97% accuracy overall. To reduce reviewer workload, you plan to automate high-confidence extractions<br><br>Before deploying, what validation step is most critical?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q27" value="A" /><span>A. Compare accuracy at different confidence thresholds (85%, 90%, 95%) to find the optimal cutoff that maximizes automation while minimizing errors.</span></label>
+      <label class="opt"><input type="radio" name="q27" value="B" /><span>B. Verify that 97% accuracy meets requirements for all downstream systems that consume the extracted data.</span></label>
+      <label class="opt"><input type="radio" name="q27" value="C" /><span>C. Run a two-week pilot routing 25% of high-confidence extractions directly to downstream systems and monitor error reports.</span></label>
+      <label class="opt"><input type="radio" name="q27" value="D" /><span>D. Analyze accuracy by document type and field to verify high-confidence extractions perform consistently across all segments, not just in aggregate.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(27, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(27, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(27)">Reset</button>
+    </div>
+    <div class="q-result" id="result-27"></div>
+    <div class="answer-reveal" id="reveal-27">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> Aggregate accuracy hides segment failures — one document type could be 70% while others are 99%. Auto-routing by overall number alone risks systemic errors in the weak segments.
+    </div>
+  </div>
+
+<div class="q" id="q28">
+    <div class="q-header"><span class="q-num">Q28</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Documents arrive continuously throughout business hours and need structured data extracted. To reduce costs, you want to use the Message Batches API (50% discount, up-to-24-hour processing window). Your SLA specifies that extraction results must be available within 30 hours of document arrival with 99.9% reliability.<br><br>Which batching strategy is most appropriate?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q28" value="A" /><span>A. Submit batches every 6 hours containing documents from that window</span></label>
+      <label class="opt"><input type="radio" name="q28" value="B" /><span>B. Submit a single batch at end of day containing all documents from that day</span></label>
+      <label class="opt"><input type="radio" name="q28" value="C" /><span>C. Submit batches every 4 hours containing documents from that window</span></label>
+      <label class="opt"><input type="radio" name="q28" value="D" /><span>D. Use the real-time API for all documents instead of batch processing</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(28, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(28, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(28)">Reset</button>
+    </div>
+    <div class="q-result" id="result-28"></div>
+    <div class="answer-reveal" id="reveal-28">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> Submitting batches every 4 hours ensures that in the worst case, documents wait a maximum of 4 hours + 24 hours of processing = 28 hours &lt; 30 hours SLA. Submitting every 6 hours may violate the SLA (6 + 24 = 30 hours without a safety buffer).
+    </div>
+  </div>
+
+<div class="q" id="q29">
+    <div class="q-header"><span class="q-num">Q29</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your schema includes a skills: string[] field. Production monitoring reveals three consistency issues: (1) compound phrases like "Python and SQL" are sometimes kept as one entry, sometimes split; (2) implied but unstated skills occasionally appear in extractions; (3) similar documents produce wildly different array lengths (5-10 vs 40+ entries). Your prompt currently says "Extract all skills mentioned."<br><br>What's the most effective improvement?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q29" value="A" /><span>A. Enrich the schema to {skill: string, confidence: float, source_quote: string[]} to capture extraction metadata.</span></label>
+      <label class="opt"><input type="radio" name="q29" value="B" /><span>B. Add post-extraction normalization that maps skills to a canonical taxonomy and deduplicates similar entries.</span></label>
+      <label class="opt"><input type="radio" name="q29" value="C" /><span>C. Add constraints: "Extract 10-20 skills maximum, one skill per entry, only explicitly named skills."</span></label>
+      <label class="opt"><input type="radio" name="q29" value="D" /><span>D. Add few-shot examples demonstrating compound phrase handling, explicit mention criteria, and appropriate entry granularity.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(29, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(29, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(29)">Reset</button>
+    </div>
+    <div class="q-result" id="result-29"></div>
+    <div class="answer-reveal" id="reveal-29">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> The three problems (compound phrases, implied skills, length inconsistency) all stem from the lack of specific examples of expected behavior. Few-shot examples demonstrating compound phrase handling, explicit mention criteria, and granularity address all three issues directly.<br>- A sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- B sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- C sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.
+    </div>
+  </div>
+
+<div class="q" id="q30">
+    <div class="q-header"><span class="q-num">Q30</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your extraction system processes two document types: standard monthly reports (archived after processing) and urgent exception reports (must trigger business alerts within 30 minutes of receipt). Both use the same JSON schema. You want to minimize API costs while meeting latency requirements.<br><br>How should you architect the processing pipeline?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q30" value="A" /><span>A. Route standard reports to the Batch API for 50% cost savings, and route urgent exception reports to the real-time Messages API.</span></label>
+      <label class="opt"><input type="radio" name="q30" value="B" /><span>B. Queue all documents and submit hourly batches, flagging urgent documents for expedited handling when batch results return.</span></label>
+      <label class="opt"><input type="radio" name="q30" value="C" /><span>C. Submit all documents to the Batch API with custom_ids for tracking. When results arrive, immediately process urgent documents and trigger delayed alerts for exceptions.</span></label>
+      <label class="opt"><input type="radio" name="q30" value="D" /><span>D. Submit all documents to the real-time Messages API to ensure consistent processing latency across document types.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(30, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(30, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(30)">Reset</button>
+    </div>
+    <div class="q-result" id="result-30"></div>
+    <div class="answer-reveal" id="reveal-30">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> Standard reports (archived) conforms to the Batch API to save 50% on costs. Urgent exception reports need to trigger alerts within 30 minutes so must use the real-time Messages API. This is the optimal architecture for both cost and latency<br>- B sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- C sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- D sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.
+    </div>
+  </div>
+
+<div class="q" id="q31">
+    <div class="q-header"><span class="q-num">Q31</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">The document analysis agent has a single analyze_document tool that takes a document and a free-text instruction parameter. During evaluation, requests like "extract the key financial metrics" often return narrative summaries, while "summarize the methodology" sometimes returns raw data tables. The synthesis agent reports that 35% of analysis results require re-requests with clarified instructions.<br><br>What's the most effective way to improve reliability?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q31" value="A" /><span>A. Keep the single tool but add an analysis_type enum parameter requiring explicit selection between extraction, summarization, and verification modes.</span></label>
+      <label class="opt"><input type="radio" name="q31" value="B" /><span>B. Split the generic tool into purpose-specific tools– extract_data_points, summarize_content, verify_claim_against_source –each with defined input/output contracts.</span></label>
+      <label class="opt"><input type="radio" name="q31" value="C" /><span>C. Enhance the tool description with detailed examples showing how different instruction phrasings should map to different output formats.</span></label>
+      <label class="opt"><input type="radio" name="q31" value="D" /><span>D. Have the coordinator pre-classify each analysis request before passing instructions to the document analysis agent.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(31, ['B'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(31, ['B'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(31)">Reset</button>
+    </div>
+    <div class="q-result" id="result-31"></div>
+    <div class="answer-reveal" id="reveal-31">
+      <strong>Đáp án đúng: B</strong><br><br><strong>Giải thích:</strong> Generic analyze_document with free-text instructions leads to ambiguous and inconsistent outputs. Splitting into specialized tools with defined input/output contracts completely eliminates ambiguity, ensuring the agent always receives the correct output format.<br>- A sai: Collapsing everything into one path reduces precision and usually makes the system harder to control, not easier.<br>- C sai: Examples may improve behavior at the margin, but they do not address the deeper control or architecture issue behind this failure.<br>- D sai: Prompt wording alone is not enough here, because the scenario needs a stronger structural mechanism than instructions by themselves can provide.
+    </div>
+  </div>
+
+<div class="q" id="q32">
+    <div class="q-header"><span class="q-num">Q32</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">The coordinator agent has AgentFunctions configured for all four specialized subagents, each with appropriate descriptions and restrictions. During testing, you find the coordinator sometimes fails to delegate—it writes "I'll ask the web search agent to find sources" without actually invoking it.<br><br>What is the most likely cause?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q32" value="A" /><span>A. The coordinator's allowed Tools configuration doesn't include "Task", so while it can describe delegation, it cannot actually invoke the tool required to spawn subagents.</span></label>
+      <label class="opt"><input type="radio" name="q32" value="B" /><span>B. The coordinator's max_tokens setting is too low, causing the Task tool invocation to be truncated before the subagent parameter can be specified.</span></label>
+      <label class="opt"><input type="radio" name="q32" value="C" /><span>C. Subagent context limit descriptions from the coordinator don't provide enough context; you need to configure explicit context content between coordinator and tool descriptions.</span></label>
+      <label class="opt"><input type="radio" name="q32" value="D" /><span>D. The AgentFunctions are configured correctly, but the coordinator's system prompt includes a statement that prevents it from knowing the available subagent types.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(32, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(32, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(32)">Reset</button>
+    </div>
+    <div class="q-result" id="result-32"></div>
+    <div class="answer-reveal" id="reveal-32">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> The coordinator can describe delegation (generating text), but cannot actually invoke subagents because the 'Task' tool is not in the allowed tools configuration. This is a common configuration error in multi-agent setup.<br>- B sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.<br>- C sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.<br>- D sai: Prompt wording alone is not enough here, because the scenario needs a stronger structural mechanism than instructions by themselves can provide.
+    </div>
+  </div>
+
+<div class="q" id="q33">
+    <div class="q-header"><span class="q-num">Q33</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">When researching "renewable energy adoption," the web search agent returns recent statistics (2024: 35% adoption) while the document analysis agent extracts data from internal reports (2022: 18% adoption). The synthesis agent incorrectly flags these as contradictory sources rather than recognizing the data shows growth over time.<br><br>What change would best enable the synthesis agent to correctly interpret such temporal differences?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q33" value="A" /><span>A. Add a conflict resolution agent that automatically discards older data when newer data exists for the same metric.</span></label>
+      <label class="opt"><input type="radio" name="q33" value="B" /><span>B. Instruct the synthesis agent to always treat the most recent data as authoritative and place older findings in a separate historical appendix.</span></label>
+      <label class="opt"><input type="radio" name="q33" value="C" /><span>C. Require subagents to include publication or data collection dates in their structured outputs.</span></label>
+      <label class="opt"><input type="radio" name="q33" value="D" /><span>D. Configure the web search agent to only return results from the past 6 months.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(33, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(33, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(33)">Reset</button>
+    </div>
+    <div class="q-result" id="result-33"></div>
+    <div class="answer-reveal" id="reveal-33">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> The synthesis agent misreads the data because it never sees the dates. Making each data point carry its own timestamp in the structured output lets synthesis reason about trends instead of contradictions.
+    </div>
+  </div>
+
+<div class="q" id="q34">
+    <div class="q-header"><span class="q-num">Q34</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your multi-agent research pipeline crashed after processing 12 of 28 documents. The web search agent had identified relevant sources, the document analysis agent had partially completed extraction, and the synthesizer had begun pattern identification.<br>You need to resume processing without repeating work or losing fidelity of prior findings.<br><br>What state management approach best balances information fidelity with context efficiency when restoring agent state?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q34" value="A" /><span>A. Have each agent persist a structured report to a known location. On resume, the coordinator loads the reports and injects relevant state into agent prompts.</span></label>
+      <label class="opt"><input type="radio" name="q34" value="B" /><span>B. Persist the coordinator's conversation log containing all task delegations and responses, providing this to agents when resuming.</span></label>
+      <label class="opt"><input type="radio" name="q34" value="C" /><span>C. Index all agent outputs in a shared vector store. When resuming, each agent queries the store using semantic search to retrieve relevant prior findings.</span></label>
+      <label class="opt"><input type="radio" name="q34" value="D" /><span>D. Have each agent maintain its own persistent state file and reload it independently at the start of each session.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(34, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(34, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(34)">Reset</button>
+    </div>
+    <div class="q-result" id="result-34"></div>
+    <div class="answer-reveal" id="reveal-34">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> Structured reports persist to known locations allowing the coordinator to load and inject state into agent prompts when resuming. This is more efficient than raw conversation logs (too verbose) or vector stores (more complicated than necessary).<br>- B sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- C sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- D sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.
+    </div>
+  </div>
+
+<div class="q" id="q35">
+    <div class="q-header"><span class="q-num">Q35</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Production reviews reveal inconsistent handling of uncertainty in final reports. Sometimes confidence calibrations are synthesized into standardized uncertainty expressions, while other times results produce vague estimates without clear methodology.<br><br>Which system-level improvement best addresses this inconsistency?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q35" value="A" /><span>A. Implement a confidence calibration layer where synthesis agent normalizes uncertainty expressions into standardized probability representations (0.0-1.0), then weights their calibrated confidence.</span></label>
+      <label class="opt"><input type="radio" name="q35" value="B" /><span>B. Instruct the synthesis agent to use explicit sections separating confirmed findings from contested analysis, preserving original source characterizations.</span></label>
+      <label class="opt"><input type="radio" name="q35" value="C" /><span>C. Add a verification subagent that cross-references findings across sources, only accepting synthesis corroborated by at least two independent sources.</span></label>
+      <label class="opt"><input type="radio" name="q35" value="D" /><span>D. Configure subagents to only report findings with sufficient coverage breadth, source diversity, and quality criteria before passing results to the synthesis agent.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(35, ['B'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(35, ['B'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(35)">Reset</button>
+    </div>
+    <div class="q-result" id="result-35"></div>
+    <div class="answer-reveal" id="reveal-35">
+      <strong>Đáp án đúng: B</strong><br><br><strong>Giải thích:</strong> The report structure clearly separates confirmed findings from those that are controversial, while preserving the original context – this is a way to ensure balance and accuracy without being too hedged in any case.
+    </div>
+  </div>
+
+<div class="q" id="q36">
+    <div class="q-header"><span class="q-num">Q36</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">The coordinator provides detailed step-by-step instructions to the web search subagent, specifying exact search queries, source quality criteria (coverage breadth, source diversity), and content type classifications. The coordinator sometimes encounters challenges where instructions fail when the subagent encounters unexpected situations.<br><br>What's the most effective way to improve subagent adaptability?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q36" value="A" /><span>A. Specify research goals and quality criteria (coverage breadth, source diversity, content type) rather than procedural instructions, letting the subagent determine execution.</span></label>
+      <label class="opt"><input type="radio" name="q36" value="B" /><span>B. Add explicit fallback directives to the detailed instructions: "if specified searches fail, attempt alternative queries before reporting failure."</span></label>
+      <label class="opt"><input type="radio" name="q36" value="C" /><span>C. Remove procedural detail entirely, delegating with simple goals like "research it thoroughly" and relying on the subagent's general capabilities.</span></label>
+      <label class="opt"><input type="radio" name="q36" value="D" /><span>D. Implement a task classification step where the coordinator categorizes requests as "analytical" vs "exploratory" and uses different instruction sets for each category.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(36, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(36, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(36)">Reset</button>
+    </div>
+    <div class="q-result" id="result-36"></div>
+    <div class="answer-reveal" id="reveal-36">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> Step-by-step instructions are too rigid, making the subagent unable to adapt when encountering unexpected situations. Specifying goals and quality criteria instead allows the subagent to use judgment to handle unforeseen situations.<br>- B sai: Prompt wording alone is not enough here, because the scenario needs a stronger structural mechanism than instructions by themselves can provide.<br>- C sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.<br>- D sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.
+    </div>
+  </div>
+
+<div class="q" id="q37">
+    <div class="q-header"><span class="q-num">Q37</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">A user is expanding the research system beyond its single web search agent by adding specialized data sources. They add a financial API agent that returns structured JSON with revenue, margins, and growth rates; a news monitoring agent that returns prose summaries of recent developments; and a patent analysis agent that returns structured lists of technology areas. The synthesis agent combines these into executive briefings. Currently, it converts everything to bullet points, causing financial comparisons to lose tabular clarity and news summaries to lose narrative flow.<br><br>What change would most improve briefing quality?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q37" value="A" /><span>A. Add a format conversion layer between subagents and synthesis that transforms all outputs to a common intermediate representation.</span></label>
+      <label class="opt"><input type="radio" name="q37" value="B" /><span>B. Standardize all subagent outputs to prose summaries with inline citations.</span></label>
+      <label class="opt"><input type="radio" name="q37" value="C" /><span>C. Update the synthesis agent to render each content type appropriately–financial data as tables, news as prose.</span></label>
+      <label class="opt"><input type="radio" name="q37" value="D" /><span>D. Standardize all subagent outputs to JSON with fields for claim, evidence, source, and confidence.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(37, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(37, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(37)">Reset</button>
+    </div>
+    <div class="q-result" id="result-37"></div>
+    <div class="answer-reveal" id="reveal-37">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> The problem is that the synthesis agent converts everything to bullet points. The most direct solution is to update the synthesis agent to render each content type properly: financial data → tables, news → prose. No need to add layers or standardize outputs.<br>- A sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- B sai: That approach is too brittle for a case where the output has to stay consistently aligned with a required structure.<br>- D sai: This still relies on fragile text-generation behavior rather than enforcing the structure in a more reliable way.
+    </div>
+  </div>
+
+<div class="q" id="q38">
+    <div class="q-header"><span class="q-num">Q38</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">The web search agent has gathered several relevant sources for a research topic. The document analysis agent now needs to examine these sources.<br><br>How does information typically flow between these two specialized subagents?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q38" value="A" /><span>A. The web search agent directly invokes the document analysis agent, passing the discovered sources as parameters.</span></label>
+      <label class="opt"><input type="radio" name="q38" value="B" /><span>B. The agents communicate through an event-driven message queue, with the document analysis agent subscribing to web search completion events.</span></label>
+      <label class="opt"><input type="radio" name="q38" value="C" /><span>C. The coordinator agent receives the web search agent's output and includes relevant findings in the prompt when invoking the document analysis agent.</span></label>
+      <label class="opt"><input type="radio" name="q38" value="D" /><span>D. Both agents access a shared memory store where the web search agent writes findings and the document analysis agent reads them.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(38, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(38, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(38)">Reset</button>
+    </div>
+    <div class="q-result" id="result-38"></div>
+    <div class="answer-reveal" id="reveal-38">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> In multi-agent architecture with coordinator, information flows through the coordinator: the web search agent returns output to the coordinator, the coordinator includes relevant findings in the prompt when invoking the document analysis agent. Subagents do not directly communicate with each other.<br>- A sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.<br>- B sai: That adds infrastructure or indirection, but the question is really about choosing a simpler coordination pattern that fits the current workflow.<br>- D sai: This adds infrastructure but does not directly solve the failure mode described in the question.
+    </div>
+  </div>
+
+<div class="q" id="q39">
+    <div class="q-header"><span class="q-num">Q39</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">After the web search agent and document analysis agent complete their tasks, the coordinator invokes the synthesis agent. However, the synthesis agent responds that it cannot complete the task because no research findings were provided.<br><br>What is the most likely cause of this issue?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q39" value="A" /><span>A. The coordinator did not include the outputs from the previous agents in the synthesis agent's prompt.</span></label>
+      <label class="opt"><input type="radio" name="q39" value="B" /><span>B. The subagents need to share a single API connection to enable automatic context sharing between invocations.</span></label>
+      <label class="opt"><input type="radio" name="q39" value="C" /><span>C. The synthesis agent needs tools that can fetch results directly from the other agents' conversation histories.</span></label>
+      <label class="opt"><input type="radio" name="q39" value="D" /><span>D. The synthesis agent's context window is not large enough to hold the combined outputs from both previous agents.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(39, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(39, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(39)">Reset</button>
+    </div>
+    <div class="q-result" id="result-39"></div>
+    <div class="answer-reveal" id="reveal-39">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> Subagents do not automatically share context. The coordinator must proactively include outputs from previous agents into the prompt when invoking the synthesis agent. This is the most common error in multi-agent orchestration.<br>- B sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.<br>- C sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.<br>- D sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.
+    </div>
+  </div>
+
+<div class="q" id="q40">
+    <div class="q-header"><span class="q-num">Q40</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">In production, final reports frequently contain claims without proper source attribution. Investigation shows that while the web search and document analysis agents correctly attach citations to their outputs, the synthesis agent loses track of which sources support which conclusions when combining findings.<br><br>What's the most effective architectural change?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q40" value="A" /><span>A. Have the coordinator inject source identifier prefixes into text before each handoff, then parse these prefixes at report generation to reconstruct citations.</span></label>
+      <label class="opt"><input type="radio" name="q40" value="B" /><span>B. Require all subagents to output structured claim-source mappings that the synthesis agent must preserve and merge when combining findings from multiple sources.</span></label>
+      <label class="opt"><input type="radio" name="q40" value="C" /><span>C. Maintain complete transcripts of all subagent interactions and add a citation-resolution agent to analyze logs and determine attributions before report generation.</span></label>
+      <label class="opt"><input type="radio" name="q40" value="D" /><span>D. Add a verification step where the report generator uses semantic similarity matching against original sources to reconstruct which claims came from which documents.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(40, ['B'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(40, ['B'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(40)">Reset</button>
+    </div>
+    <div class="q-result" id="result-40"></div>
+    <div class="answer-reveal" id="reveal-40">
+      <strong>Đáp án đúng: B</strong><br><br><strong>Giải thích:</strong> The failure is information loss at the synthesis stage, so the fix is to carry attribution as structured data end-to-end: subagents emit explicit claim-source mappings and the synthesis agent is required to preserve and merge them. This matches Anthropic's multi-agent best practice of structured outputs over fragile text-prefix conventions (A), costly post-hoc log analysis (B), or unreliable semantic-similarity reconstruction (D).<br>- A sai: This still relies on fragile text-generation behavior rather than enforcing the structure in a more reliable way.<br>- C sai: Dumping the full transcript adds noise and makes it harder for the next actor to find the key facts quickly.
+    </div>
+  </div>
+
+<div class="q" id="q41">
+    <div class="q-header"><span class="q-num">Q41</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Production monitoring shows that follow-up queries like "summarize what we learned about market trends" consistently take 40+ seconds. Investigation reveals the coordinator spawns the synthesis subagent for each summarization request, passing 80K+ tokens of accumulated findings. The coordinator already has these findings in its context from orchestrating the research.<br><br>What's the most effective way to improve response time for these follow-up summaries?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q41" value="A" /><span>A. Enable prompt caching on the synthesis subagent to reduce the overhead of repeatedly transferring the same research findings.</span></label>
+      <label class="opt"><input type="radio" name="q41" value="B" /><span>B. Have the coordinator handle straightforward summarization requests directly using its existing context, reserving subagent spawning for complex analysis.</span></label>
+      <label class="opt"><input type="radio" name="q41" value="C" /><span>C. Pre-generate and cache summaries at multiple granularities whenever new findings accumulate.</span></label>
+      <label class="opt"><input type="radio" name="q41" value="D" /><span>D. Spawn the synthesis subagent with reduced context and have it request specific findings from the coordinator on-demand.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(41, ['B'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(41, ['B'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(41)">Reset</button>
+    </div>
+    <div class="q-result" id="result-41"></div>
+    <div class="answer-reveal" id="reveal-41">
+      <strong>Đáp án đúng: B</strong><br><br><strong>Giải thích:</strong> The coordinator already has findings in context from the orchestration process. Spawn synthesis subagent just to summarize is overkill (80K+ token transfer overhead). It is simply the most efficient way for the coordinator to handle summary requests themselves.<br>- A sai: Prompt wording alone is not enough here, because the scenario needs a stronger structural mechanism than instructions by themselves can provide.<br>- C sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- D sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.
+    </div>
+  </div>
+
+<div class="q" id="q42">
+    <div class="q-header"><span class="q-num">Q42</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">After the web search agent finds 25 sources (120K tokens of raw content), the document analysis agent extracts key insights (15K tokens), and the synthesis agent produces a coherent narrative draft (3K tokens), the coordinator must pass context to the report generation agent for the final output with proper source citations.<br><br>What context-passing strategy provides the best balance of completeness and efficiency?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q42" value="A" /><span>A. Pass the synthesis draft along with a structured source index that maps key claims to their source URLs and relevant excerpts.</span></label>
+      <label class="opt"><input type="radio" name="q42" value="B" /><span>B. Pass a condensed summary of all prior stages that preserves the main findings and attributes them to sources by name only.</span></label>
+      <label class="opt"><input type="radio" name="q42" value="C" /><span>C. Pass the full accumulated context from all prior agents.</span></label>
+      <label class="opt"><input type="radio" name="q42" value="D" /><span>D. Pass only the synthesis draft and have a separate post-processing pipeline match claims to sources and insert citations after the report is generated.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(42, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(42, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(42)">Reset</button>
+    </div>
+    <div class="q-result" id="result-42"></div>
+    <div class="answer-reveal" id="reveal-42">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> Pass synthesis draft (3K tokens) + source index mapping claims to URLs/excerpts provides enough information for the report generator without transferring the entire 150K+ tokens raw content. Source index ensures accurate citations.<br>- B sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- C sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- D sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.
+    </div>
+  </div>
+
+<div class="q" id="q43">
+    <div class="q-header"><span class="q-num">Q43</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">When analyzing complex legal cases that cite multiple precedents, the document analysis subagent processes each sequentially. A landmark case citing 12 precedents takes over 3 minutes to analyze completely.<br><br>What's the most effective way to reduce this latency while preserving the coordinator's ability to monitor and debug the system?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q43" value="A" /><span>A. Create a recursive agent hierarchy where analysis agents subdivide work among child agents until reaching single-precedent granularity.</span></label>
+      <label class="opt"><input type="radio" name="q43" value="B" /><span>B. Enable the document analysis subagent to spawn its own specialized subagents dynamically when it encounters cases with many citations.</span></label>
+      <label class="opt"><input type="radio" name="q43" value="C" /><span>C. Have the coordinator spawn parallel document analysis subagents, each handling a subset of precedents, then aggregate results before synthesis.</span></label>
+      <label class="opt"><input type="radio" name="q43" value="D" /><span>D. Implement a message queue where precedent analysis tasks are processed asynchronously by a pool of worker agents.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(43, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(43, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(43)">Reset</button>
+    </div>
+    <div class="q-result" id="result-43"></div>
+    <div class="answer-reveal" id="reveal-43">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> Anthropic's recommended multi-agent design is the orchestrator-worker pattern with a flat hierarchy: the coordinator itself spawns parallel subagents and aggregates their results, which cuts latency through parallelism while keeping all spawning, monitoring, and debugging centralized in one place. Options B and C create nested/recursive agent hierarchies that severely degrade observability and debuggability, and D introduces asynchronous queue infrastructure that decouples work from the coordinator's direct visibility.<br>- A sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.<br>- B sai: This adds coordination overhead and is not justified unless the work is clearly separable into independent subtasks.<br>- D sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.
+    </div>
+  </div>
+
+<div class="q" id="q44">
+    <div class="q-header"><span class="q-num">Q44</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">In production, you're distributing complex queries to specialized subagents. The query distribution is uneven and evolving as users discover new applications.<br><br>What's the most effective approach to optimize for query complexity?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q44" value="A" /><span>A. Train a query complexity classifier based on labeled historical data to predict optimal subagent combination.</span></label>
+      <label class="opt"><input type="radio" name="q44" value="B" /><span>B. Have the coordinator analyze each query dynamically and selectively route subagents based on the query's complexity and routing characteristics.</span></label>
+      <label class="opt"><input type="radio" name="q44" value="C" /><span>C. Create a fast-track path for factual questions that bypasses subagents entirely, routing only analytical queries through the complete pipeline.</span></label>
+      <label class="opt"><input type="radio" name="q44" value="D" /><span>D. Implement pattern-based routing that categorizes queries based on factual vs analytical patterns and maps each to a predefined subagent combination.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(44, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(44, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(44)">Reset</button>
+    </div>
+    <div class="q-result" id="result-44"></div>
+    <div class="answer-reveal" id="reveal-44">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> For distribution queries that are mostly factual/simple, create fast-track path bypass subagents for simple factual questions, only route analytical queries through the full pipeline. This method reduces latency and cost for the majority of queries.<br>- A sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.<br>- B sai: This adds coordination overhead and is not justified unless the work is clearly separable into independent subtasks.<br>- D sai: It does not make the coordination boundary clearer, so the workflow would still be fragile or inefficient.
+    </div>
+  </div>
+
+<div class="q" id="q45">
+    <div class="q-header"><span class="q-num">Q45</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">The synthesis agent receives summarized findings from the web search and document analysis agents, then passes a consolidated summary to the report generator. During testing, you discover the generated reports make factual claims without proper citations–the report generator cannot attribute statements to their original sources because that metadata was lost during the summarization steps.<br><br>What's the most effective approach to ensure proper source attribution in the final reports?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q45" value="A" /><span>A. Have each agent output structured data separating content summaries from source metadata (URLs, document names, page numbers).</span></label>
+      <label class="opt"><input type="radio" name="q45" value="B" /><span>B. Skip summarization and pass full raw outputs from web search and document analysis directly to the report generator.</span></label>
+      <label class="opt"><input type="radio" name="q45" value="C" /><span>C. Instruct the synthesis agent to embed source references inline within its summary text using a consistent citation format.</span></label>
+      <label class="opt"><input type="radio" name="q45" value="D" /><span>D. Have the report generator query the web search agent to re-locate sources for claims in the final report.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(45, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(45, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(45)">Reset</button>
+    </div>
+    <div class="q-result" id="result-45"></div>
+    <div class="answer-reveal" id="reveal-45">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> Instead of fixing attribution after loss, each agent needs to output structured data with separate content summaries and source metadata (URLs, document names, page numbers). This ensures metadata is not lost through summarization steps.
+    </div>
+  </div>
+
+<div class="q" id="q46">
+    <div class="q-header"><span class="q-num">Q46</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">When implementing your lookup_order MCP tool, the backend sometimes returns errors (e.g., "Order not found" or temporary database failures).<br><br>What is the correct pattern for communicating these errors back to the agent?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q46" value="A" /><span>A. Throw an exception from the tool handler so the agent framework can catch and log it</span></label>
+      <label class="opt"><input type="radio" name="q46" value="B" /><span>B. Return the error message in the tool result content with the isError flag set to true</span></label>
+      <label class="opt"><input type="radio" name="q46" value="C" /><span>C. Return a success response with a "status" field indicating the error type</span></label>
+      <label class="opt"><input type="radio" name="q46" value="D" /><span>D. Log the error server-side and return an empty result to avoid confusing the model</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(46, ['B'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(46, ['B'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(46)">Reset</button>
+    </div>
+    <div class="q-result" id="result-46"></div>
+    <div class="answer-reveal" id="reveal-46">
+      <strong>Đáp án đúng: B</strong><br><br><strong>Giải thích:</strong> MCP's designed pattern: put the error text in the content field and mark isError=true. Claude sees both the failure flag and a readable message to reason about.<br>- A sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.<br>- C sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.<br>- D sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.
+    </div>
+  </div>
+
+<div class="q" id="q47">
+    <div class="q-header"><span class="q-num">Q47</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">After investigating a billing dispute over 25+ turns, you've identified that duplicate charges occurred due to a payment gateway timeout triggering retry logic. The required refund ($847) exceeds your $500 authorization limit. You need to call escalate_to_human, and the human agent won't have access to your conversation transcript.<br><br>What context should you pass to enable effective resolution?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q47" value="A" /><span>A. The customer's original complaint verbatim plus the tool result excerpts showing duplicate transactions.</span></label>
+      <label class="opt"><input type="radio" name="q47" value="B" /><span>B. Your diagnosis and the refund amount only.</span></label>
+      <label class="opt"><input type="radio" name="q47" value="C" /><span>C. A structured summary: customer ID, root cause, refund amount, and recommended action.</span></label>
+      <label class="opt"><input type="radio" name="q47" value="D" /><span>D. The complete conversation transcript with all tool results.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(47, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(47, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(47)">Reset</button>
+    </div>
+    <div class="q-result" id="result-47"></div>
+    <div class="answer-reveal" id="reveal-47">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> Human agents need enough information to resolve quickly, but do not need the entire transcript. Structured summary with customer ID, root cause, refund amount and recommended action provides exactly what is needed in a concise and actionable way.<br>- A sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.<br>- B sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.<br>- D sai: Dumping the full transcript adds noise and makes it harder for the next actor to find the key facts quickly.
+    </div>
+  </div>
+
+<div class="q" id="q48">
+    <div class="q-header"><span class="q-num">Q48</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your agent has called lookup_order multiple times while investigating a customer's return requests. Each response includes 40+ fields (items, shipping details, payment info, status history). Tool outputs now represent the majority of the conversation's context. The customer mentions two more orders they want to discuss.<br><br>What's the most effective approach before making additional lookups?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q48" value="A" /><span>A. Extract only return-relevant fields (items, purchase date, return window, status) from each existing order response, removing verbose details</span></label>
+      <label class="opt"><input type="radio" name="q48" value="B" /><span>B. Have the model generate a natural language summary of each order's key details, replacing structured responses with prose descriptions</span></label>
+      <label class="opt"><input type="radio" name="q48" value="C" /><span>C. Proceed with additional lookups without modifying the existing tool output context</span></label>
+      <label class="opt"><input type="radio" name="q48" value="D" /><span>D. Move all tool responses to a vector database with semantic indexing, retrieving relevant portions as the conversation continues</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(48, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(48, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(48)">Reset</button>
+    </div>
+    <div class="q-result" id="result-48"></div>
+    <div class="answer-reveal" id="reveal-48">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> When tool outputs take up most of the context, you need to trim down to only keep the return-relevant fields (items, purchase date, return window, status) before adding lookups. Frees the context window without losing important information.<br>- B sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- C sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- D sai: That adds infrastructure or indirection, but the question is really about choosing a simpler coordination pattern that fits the current workflow.
+    </div>
+  </div>
+
+<div class="q" id="q49">
+    <div class="q-header"><span class="q-num">Q49</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">A customer sends: "This is frustrating. I've explained my issue twice and nothing is being resolved. I want to talk to a real person NOW." The agent has not yet called any tools to investigate their account.<br><br>What should the agent do?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q49" value="A" /><span>A. Acknowledge the frustration and ask one targeted question to understand the specific issue before escalating.</span></label>
+      <label class="opt"><input type="radio" name="q49" value="B" /><span>B. First call get_customer and lookup_order to gather account context, then escalate to a human agent.</span></label>
+      <label class="opt"><input type="radio" name="q49" value="C" /><span>C. Briefly explain what the agent can help with and offer to resolve the issue quickly, escalating only if the customer repeats their request.</span></label>
+      <label class="opt"><input type="radio" name="q49" value="D" /><span>D. Immediately call escalate_to_human with the conversation history.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(49, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(49, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(49)">Reset</button>
+    </div>
+    <div class="q-result" id="result-49"></div>
+    <div class="answer-reveal" id="reveal-49">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> The customer says 'twice' but you don't have context yet. An empathetic question, intended to give you the opportunity to resolve it the first time without incurring frustration or delaying a potential handoff.<br>- B sai: Escalation is too early here because the scenario is asking for a better system behavior, not a handoff as the primary fix.<br>- D sai: Escalation is too early here because the scenario is asking for a better system behavior, not a handoff as the primary fix.
+    </div>
+  </div>
+
+<div class="q" id="q50">
+    <div class="q-header"><span class="q-num">Q50</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">You're implementing the escalation logic for when the agent should call escalate_to_human. Your team proposes four different approaches for triggering escalation.<br><br>Which approach will most reliably identify cases that genuinely require human intervention?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q50" value="A" /><span>A. Implement sentiment analysis that monitors for frustration indicators (negative language, repeated questions, exclamation marks) and trigger escalation when the frustration score exceeds a configured threshold.</span></label>
+      <label class="opt"><input type="radio" name="q50" value="B" /><span>B. Configure the agent to escalate after three consecutive tool calls that fail to resolve the customer's stated issue, ensuring a reasonable attempt before involving a human.</span></label>
+      <label class="opt"><input type="radio" name="q50" value="C" /><span>C. Build a rules engine that maps specific issue types, customer segments, and product categories to escalation decisions, removing the need for model judgment calls.</span></label>
+      <label class="opt"><input type="radio" name="q50" value="D" /><span>D. Instruct the agent to escalate when the customer requests a human, when the issue requires policy exceptions, or when the agent cannot make meaningful progress.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(50, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(50, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(50)">Reset</button>
+    </div>
+    <div class="q-result" id="result-50"></div>
+    <div class="answer-reveal" id="reveal-50">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> Defining clear escalation conditions (customer requests human, policy exceptions needed, no meaningful progress) is the most comprehensive and flexible approach. Rules engine (D) is too rigid, sentiment analysis (C) is not reliable enough, fixed retry count (A) is too mechanical.<br>- B sai: Escalation is too early here because the scenario is asking for a better system behavior, not a handoff as the primary fix.
+    </div>
+  </div>
+
+<div class="q" id="q51">
+    <div class="q-header"><span class="q-num">Q51</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your agent is handling a billing dispute. After calling get_customer and lookup_order, it identifies that the dispute involves a promotional pricing error requiring manager approval–beyond the agent's authorization level.<br><br>How should the workflow handle this mid-process escalation?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q51" value="A" /><span>A. Call escalate_to_human passing only the customer's original message.</span></label>
+      <label class="opt"><input type="radio" name="q51" value="B" /><span>B. Compile a structured handoff with customer details, order info, and the identified issue before calling escalate_to_human.</span></label>
+      <label class="opt"><input type="radio" name="q51" value="C" /><span>C. Attempt the refund with process_refund anyway, escalating only if the system rejects the transaction.</span></label>
+      <label class="opt"><input type="radio" name="q51" value="D" /><span>D. Persist the complete conversation and tool response history to a database, then call escalate_to_human with a reference ID.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(51, ['B'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(51, ['B'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(51)">Reset</button>
+    </div>
+    <div class="q-result" id="result-51"></div>
+    <div class="answer-reveal" id="reveal-51">
+      <strong>Đáp án đúng: B</strong><br><br><strong>Giải thích:</strong> Mid-process escalation needs to provide enough context for the human agent. Compile structured handoff with customer details, order information and identified issue ensures the human agent has enough information to resolve without needing to re-investigate from the beginning.<br>- A sai: Escalation is too early here because the scenario is asking for a better system behavior, not a handoff as the primary fix.<br>- C sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.<br>- D sai: Escalation is too early here because the scenario is asking for a better system behavior, not a handoff as the primary fix.
+    </div>
+  </div>
+
+<div class="q" id="q52">
+    <div class="q-header"><span class="q-num">Q52</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">During a billing dispute resolution, your agent successfully retrieves customer info via get_customer and order details via lookup_order, but when attempting to process the refund via process_refund, the tool returns a timeout error. The agent has enough information to explain the billing, confirm the refund eligibility, and verify refund eligibility, but cannot actually process the refund due to the backend failure.<br><br>What approach best balances first-contact resolution with appropriate error handling?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q52" value="A" /><span>A. Explain the billing, confirm refund eligibility, acknowledge the system issue preventing immediate processing, and offer escalation or retry later</span></label>
+      <label class="opt"><input type="radio" name="q52" value="B" /><span>B. Implement automatic retries with exponential backoff for process_refund, keeping the conversation open until the refund is successfully processed</span></label>
+      <label class="opt"><input type="radio" name="q52" value="C" /><span>C. Escalate immediately to a human agent since the refund action cannot be completed</span></label>
+      <label class="opt"><input type="radio" name="q52" value="D" /><span>D. Confirm the refund will be processed and close the conversation, since the system has all necessary information to complete it automatically</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(52, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(52, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(52)">Reset</button>
+    </div>
+    <div class="q-result" id="result-52"></div>
+    <div class="answer-reveal" id="reveal-52">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> Deliver the partial value you can (explanation + eligibility), be honest about the failure, and let the customer choose between human escalation or a retry. Classic graceful degradation.<br>- B sai: This still leaves the critical decision to model discretion, which is exactly what the scenario says is failing.<br>- C sai: Escalation is too early here because the scenario is asking for a better system behavior, not a handoff as the primary fix.<br>- D sai: Leaving the choice on auto still keeps the critical decision in the same place that is already failing.
+    </div>
+  </div>
+
+<div class="q" id="q53">
+    <div class="q-header"><span class="q-num">Q53</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Production logs reveal inconsistent error responses when lookup_order fails. The agent sometimes retries (wasting 3-4 turns) before concluding on the error. Your MCP tool currently returns only a plain text error message to Claude.<br><br>What's the most effective improvement?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q53" value="A" /><span>A. Add few-shot examples to the system prompt showing how to distinguish retryable from non-retryable errors by parsing error message text.</span></label>
+      <label class="opt"><input type="radio" name="q53" value="B" /><span>B. Create an analyze_error MCP tool the agent calls to determine the error type before deciding how to handle it.</span></label>
+      <label class="opt"><input type="radio" name="q53" value="C" /><span>C. Return structured error responses with retryable: false for business errors and a customer-friendly explanation for Claude to use.</span></label>
+      <label class="opt"><input type="radio" name="q53" value="D" /><span>D. Implement retry logic with exponential backoff in your MCP server for all errors, returning only successful results to the agent.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(53, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(53, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(53)">Reset</button>
+    </div>
+    <div class="q-result" id="result-53"></div>
+    <div class="answer-reveal" id="reveal-53">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> When the tool returns only plain text, the agent cannot distinguish transient vs permanent errors. Structured error response with retryable: false for business errors allows agents to know immediately that there is no need to retry, saving turns and improving customer experience.<br>- A sai: This is incorrect because retrying by itself does not resolve the underlying cause unless the failure is clearly transient.<br>- B sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.<br>- D sai: Retrying only helps when the problem is transient; it does not fix a design or classification problem by itself.
+    </div>
+  </div>
+
+<div class="q" id="q54">
+    <div class="q-header"><span class="q-num">Q54</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">When the agent calls lookup_order and receives order details showing the item was purchased 45 days ago, how does the agentic loop determine whether to call process_refund or escalate_to_human next?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q54" value="A" /><span>A. The agent follows a pre-configured decision tree mapping order attributes to specific tool calls.</span></label>
+      <label class="opt"><input type="radio" name="q54" value="B" /><span>B. The agent executes the remaining steps in a tool sequence planned at the start of the request.</span></label>
+      <label class="opt"><input type="radio" name="q54" value="C" /><span>C. The orchestration layer automatically routes to the next tool based on the order's status field.</span></label>
+      <label class="opt"><input type="radio" name="q54" value="D" /><span>D. The order details are added to the conversation and the model reasons about which action to take.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(54, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(54, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(54)">Reset</button>
+    </div>
+    <div class="q-result" id="result-54"></div>
+    <div class="answer-reveal" id="reveal-54">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> In Claude's agentic loop, after the tool returns results, order details are added to the conversation context and the model reasons about the next action based on that information. There is no hardcoded decision tree or orchestration layer to automatically route.
+    </div>
+  </div>
+
+<div class="q" id="q55">
+    <div class="q-header"><span class="q-num">Q55</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">A customer writes: "I've been going back and forth on this return for days. I just want to speak to someone who can actually help me." The agent has confirmed via lookup_order that the return is straightforward–within policy and eligible for immediate processing.<br><br>What should the agent do?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q55" value="A" /><span>A. Process the refund via process_refund to resolve the underlying issue, then inform them it's complete</span></label>
+      <label class="opt"><input type="radio" name="q55" value="B" /><span>B. Call escalate_to_human immediately to honor the customer's request</span></label>
+      <label class="opt"><input type="radio" name="q55" value="C" /><span>C. Acknowledge frustration, inform them this is resolvable now, and offer to complete it or escalate</span></label>
+      <label class="opt"><input type="radio" name="q55" value="D" /><span>D. Ask what specifically hasn't worked in previous attempts before deciding whether to escalate or resolve automatically</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(55, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(55, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(55)">Reset</button>
+    </div>
+    <div class="q-result" id="result-55"></div>
+    <div class="answer-reveal" id="reveal-55">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> Return eligible and can be processed immediately, but customer is frustrated. Agents should not decide to escalate (A) or process without asking (C). The best approach is to acknowledge frustration, inform that the issue can be resolved immediately, and let the customer choose.<br>- B sai: Escalation is too early here because the scenario is asking for a better system behavior, not a handoff as the primary fix.<br>- D sai: Escalation is too early here because the scenario is asking for a better system behavior, not a handoff as the primary fix.
+    </div>
+  </div>
+
+<div class="q" id="q56">
+    <div class="q-header"><span class="q-num">Q56</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Compliance requires that refunds exceeding $500 must automatically escalate to a human agent–this rule cannot be left to model discretion. Despite clear system prompt instructions, production logs show the agent occasionally processes high-value refunds directly (3% failure rate).<br><br>How should you achieve guaranteed compliance?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q56" value="A" /><span>A. Add few-shot examples to the prompt showing correct escalation behavior at various refund amounts ($400, $500, $600).</span></label>
+      <label class="opt"><input type="radio" name="q56" value="B" /><span>B. Strengthen the system prompt with emphatic language: "CRITICAL POLICY: Refunds over $500 MUST trigger human escalation. NEVER process these directly."</span></label>
+      <label class="opt"><input type="radio" name="q56" value="C" /><span>C. Implement a hook to intercept tool calls; when the refund process amount exceeds $500, block it and invoke human escalation.</span></label>
+      <label class="opt"><input type="radio" name="q56" value="D" /><span>D. Modify the refund tool to return an error with message "Amount exceeds policy limit–please escalate" when threshold is exceeded.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(56, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(56, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(56)">Reset</button>
+    </div>
+    <div class="q-result" id="result-56"></div>
+    <div class="answer-reveal" id="reveal-56">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> When compliance is mandatory and cannot be left to model discretion, programmatic protection needs to be implemented at the infrastructure level. Hook intercept tool calls and block refund &gt;$500 are guaranteed compliance, regardless of model behavior or prompt interpretation.<br>- A sai: Examples may improve behavior at the margin, but they do not address the deeper control or architecture issue behind this failure.<br>- B sai: Prompt wording alone is not enough here, because the scenario needs a stronger structural mechanism than instructions by themselves can provide.<br>- D sai: Escalation is too early here because the scenario is asking for a better system behavior, not a handoff as the primary fix.
+    </div>
+  </div>
+
+<div class="q" id="q57">
+    <div class="q-header"><span class="q-num">Q57</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">A customer raises three separate issues during one session: a refund inquiry (turns 1-15), a subscription question (turns 16-30), and a payment method update (turns 31-45). At turn 48, the customer asks "What happened with my refund?" The conversation is approaching context limits.<br><br>What strategy best maintains the agent's ability to address all issues throughout the session?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q57" value="A" /><span>A. Summarize earlier turns into a narrative description, preserving full message history only for the active issue.</span></label>
+      <label class="opt"><input type="radio" name="q57" value="B" /><span>B. Rely on MCP tools to re-fetch relevant information on demand when the customer references earlier issues.</span></label>
+      <label class="opt"><input type="radio" name="q57" value="C" /><span>C. Extract and persist structured issue data (order IDs, amounts, statuses) into a separate context layer.</span></label>
+      <label class="opt"><input type="radio" name="q57" value="D" /><span>D. Implement sliding window context that retains the most recent 30 turns.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(57, ['A'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(57, ['A'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(57)">Reset</button>
+    </div>
+    <div class="q-result" id="result-57"></div>
+    <div class="answer-reveal" id="reveal-57">
+      <strong>Đáp án đúng: A</strong><br><br><strong>Giải thích:</strong> Progressive summarization compresses already resolved topics while keeping the thread active verbatim – this is the classic pattern for long multi-issue conversations approaching the context limit.<br>- B sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- C sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- D sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.
+    </div>
+  </div>
+
+<div class="q" id="q58">
+    <div class="q-header"><span class="q-num">Q58</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">The agent verifies customer identity through a multi-step process before resetting passwords. During testing, you notice that after the customer answers the third verification question, the agent asks them to provide their name again, as if the earlier exchange never happened.<br><br>What's the most likely cause of this behavior?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q58" value="A" /><span>A. The verification tool is clearing the agent's internal state after each successful validation step.</span></label>
+      <label class="opt"><input type="radio" name="q58" value="B" /><span>B. The conversation history isn't being passed in subsequent API requests.</span></label>
+      <label class="opt"><input type="radio" name="q58" value="C" /><span>C. Claude's memory retention is limited to two conversational turns by default, requiring explicit configuration to extend it.</span></label>
+      <label class="opt"><input type="radio" name="q58" value="D" /><span>D. The prompt lacks instructions telling Claude to remember information across multiple exchanges.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(58, ['B'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(58, ['B'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(58)">Reset</button>
+    </div>
+    <div class="q-result" id="result-58"></div>
+    <div class="answer-reveal" id="reveal-58">
+      <strong>Đáp án đúng: B</strong><br><br><strong>Giải thích:</strong> Claude has no inherent memory between API calls. If the agent asks again for the information provided, the most common reason is that the conversation history was not passed during subsequent API requests. Prompt instructions (A) or tool behavior (C) are not the main cause.<br>- D sai: Prompt wording alone is not enough here, because the scenario needs a stronger structural mechanism than instructions by themselves can provide.
+    </div>
+  </div>
+
+<div class="q" id="q59">
+    <div class="q-header"><span class="q-num">Q59</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">Your process_refund tool returns two types of errors: technical errors ("503 Service Unavailable", "Connection timeout") that are transient (5% of calls), and business errors ("Order exceeds 30-day return window", "Item already refunded") that are permanent (12% of calls). Monitoring shows the agent wastes 3-4 turns retrying business errors that can never succeed. Currently, both error types return only a plain text message to Claude.<br><br>What's the most effective way to reduce wasted retries while improving customer-facing response quality?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q59" value="A" /><span>A. Implement automatic retry logic at the tool level for technical errors only, passing business errors to Claude without retries.</span></label>
+      <label class="opt"><input type="radio" name="q59" value="B" /><span>B. Add a check_refund_eligibility tool that must be called before process_refund to prevent business rule violations.</span></label>
+      <label class="opt"><input type="radio" name="q59" value="C" /><span>C. Add few-shot examples showing how to distinguish retryable from non-retryable errors by parsing error message text.</span></label>
+      <label class="opt"><input type="radio" name="q59" value="D" /><span>D. Return structured error responses with retryable: false for business errors and a customer-friendly explanation for Claude to use.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(59, ['D'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(59, ['D'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(59)">Reset</button>
+    </div>
+    <div class="q-result" id="result-59"></div>
+    <div class="answer-reveal" id="reveal-59">
+      <strong>Đáp án đúng: D</strong><br><br><strong>Giải thích:</strong> Adding retryable: false flag to business errors allows Claude to know immediately without retry, and customer-friendly explanation to communicate with customers. Separating retry (technical) vs no-retry (business) logic at the tool level is the cleanest solution.<br>- A sai: Leaving the choice on auto still keeps the critical decision in the same place that is already failing.<br>- B sai: It still leaves the failure too ambiguous, so the agent would have little basis for choosing the right recovery action.<br>- C sai: This is incorrect because retrying by itself does not resolve the underlying cause unless the failure is clearly transient.
+    </div>
+  </div>
+
+<div class="q" id="q60">
+    <div class="q-header"><span class="q-num">Q60</span><span class="badge badge-single">Single choice</span></div>
+    <p class="q-title">A customer returns 4 hours after their initial session about the same billing dispute. The previous 32-turn session contains context: lookup_status_result messages containing "Status: Pending Refund" and significant tokens from prior lookup results. The agent needs to be prepared to answer the customer fully.<br><br>What approach most reliably handles returning customers?</p>
+    <div class="choices">
+      <label class="opt"><input type="radio" name="q60" value="A" /><span>A. Resume with state and configure the agent to automatically re-call all previous tool_results messages to ensure data freshness.</span></label>
+      <label class="opt"><input type="radio" name="q60" value="B" /><span>B. Create a new session with a structured summary of the previous interaction (issue type, resolution steps, current status), then make fresh tool calls as needed.</span></label>
+      <label class="opt"><input type="radio" name="q60" value="C" /><span>C. Start a new session, inject a structured summary of the previous interaction (issue type, resolution steps, current status), then make fresh tool calls as needed.</span></label>
+      <label class="opt"><input type="radio" name="q60" value="D" /><span>D. Resume with the full conversation and add a system prompt instruction that instructs the agent to prioritize resolving the pending refund.</span></label>
+    </div>
+    <div class="q-actions">
+      <button class="btn-check"  onclick="checkAnswer(60, ['C'])">Check</button>
+      <button class="btn-reveal" onclick="revealAnswer(60, ['C'])">Show answer</button>
+      <button class="btn-reset"  onclick="resetQuestion(60)">Reset</button>
+    </div>
+    <div class="q-result" id="result-60"></div>
+    <div class="answer-reveal" id="reveal-60">
+      <strong>Đáp án đúng: C</strong><br><br><strong>Giải thích:</strong> After 4 hours, cached data can become stale. Starting a new session with a structured summary of the previous interaction (issue type, steps taken, current status) provides the necessary context, while fresh tool calls ensure data accuracy.<br>- A sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- B sai: It does not preserve the right information in the right form, so it fails to solve the real context-management problem.<br>- D sai: Prompt wording alone is not enough here, because the scenario needs a stronger structural mechanism than instructions by themselves can provide.
+    </div>
+  </div>
+
+</div>
+
+<script>
+const state = {};
+const totalQuestions = 60;
+
+function updateResultsSummary() {
+  const allNums = Array.from(document.querySelectorAll('.q')).map(el => parseInt(el.id.replace('q', ''), 10)).sort((a, b) => a - b);
+  const correct = allNums.filter(n => state[n] === 'correct');
+  const wrong = allNums.filter(n => state[n] && state[n] !== 'correct');
+  const unanswered = allNums.filter(n => !state[n]);
+  document.getElementById('rs-correct-count').textContent = correct.length;
+  document.getElementById('rs-wrong-count').textContent = wrong.length;
+  document.getElementById('rs-unanswered-count').textContent = unanswered.length;
+  document.getElementById('rs-correct-list').textContent = correct.length ? correct.join(', ') : '—';
+  document.getElementById('rs-wrong-list').textContent = wrong.length ? wrong.join(', ') : '—';
+  document.getElementById('rs-unanswered-list').textContent = unanswered.length ? unanswered.join(', ') : '—';
+}
+
+function updateScoreboard() {
+  const answered = Object.keys(state).length;
+  const correct = Object.values(state).filter(v => v === 'correct').length;
+  const wrong = Object.values(state).filter(v => v !== 'correct').length;
+  document.getElementById('sc-answered').textContent = answered;
+  document.getElementById('sc-correct').textContent = correct;
+  document.getElementById('sc-wrong').textContent = wrong;
+  const pct = answered > 0 ? Math.round(correct / answered * 100) : null;
+  document.getElementById('sc-pct').textContent = pct !== null ? pct + '%' : '—';
+  document.getElementById('progress-fill').style.width = (answered / totalQuestions * 100) + '%';
+  document.getElementById('progress-text').textContent = answered + ' / ' + totalQuestions + ' câu đã trả lời';
+  updateResultsSummary();
+}
+
+function getSelected(qnum) {
+  return Array.from(document.querySelectorAll('input[name="q' + qnum + '"]:checked')).map(i => i.value);
+}
+
+function markOptions(qnum, correct) {
+  document.querySelectorAll('.q#q' + qnum + ' .opt').forEach(opt => {
+    opt.classList.remove('correct', 'wrong', 'missed');
+    const inp = opt.querySelector('input');
+    if (!inp) return;
+    const v = inp.value;
+    if (correct.includes(v) && inp.checked) opt.classList.add('correct');
+    else if (!correct.includes(v) && inp.checked) opt.classList.add('wrong');
+    else if (correct.includes(v) && !inp.checked) opt.classList.add('missed');
+  });
+}
+
+function setDisabled(qnum, disabled) {
+  document.querySelectorAll('input[name="q' + qnum + '"]').forEach(i => i.disabled = disabled);
+}
+
+function checkAnswer(qnum, correct) {
+  const selected = getSelected(qnum);
+  const resultEl = document.getElementById('result-' + qnum);
+  const card = document.getElementById('q' + qnum);
+  const revealEl = document.getElementById('reveal-' + qnum);
+  if (revealEl) revealEl.style.display = 'none';
+
+  if (selected.length === 0) {
+    resultEl.textContent = 'Vui lòng chọn đáp án!';
+    resultEl.className = 'q-result info';
+    return;
+  }
+
+  const setEq = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  const isCorrect = setEq(selected.sort(), correct.sort());
+
+  markOptions(qnum, correct);
+  setDisabled(qnum, true);
+
+  if (isCorrect) {
+    resultEl.textContent = '✓ Chính xác! Đáp án đúng: ' + correct.join(', ');
+    resultEl.className = 'q-result ok';
+    card.className = card.className.replace(/answered-\S+/g, '') + ' answered-correct';
+    state[qnum] = 'correct';
+  } else {
+    resultEl.textContent = '✗ Chưa đúng. Đáp án đúng: ' + correct.join(', ');
+    resultEl.className = 'q-result bad';
+    card.className = card.className.replace(/answered-\S+/g, '') + ' answered-wrong';
+    state[qnum] = 'wrong';
+  }
+
+  updateScoreboard();
+}
+
+function revealAnswer(qnum, correct) {
+  const resultEl = document.getElementById('result-' + qnum);
+  const revealEl = document.getElementById('reveal-' + qnum);
+  const card = document.getElementById('q' + qnum);
+  markOptions(qnum, correct);
+  setDisabled(qnum, true);
+  if (revealEl) revealEl.style.display = 'block';
+  resultEl.innerHTML = '💡 <strong>Đáp án đúng: ' + correct.join(', ') + '</strong>';
+  resultEl.className = 'q-result info';
+  if (!state[qnum]) {
+    state[qnum] = 'revealed';
+    card.className = card.className.replace(/answered-\S+/g, '');
+    updateScoreboard();
+  }
+}
+
+function resetQuestion(qnum) {
+  const card = document.getElementById('q' + qnum);
+  const revealEl = document.getElementById('reveal-' + qnum);
+  document.querySelectorAll('input[name="q' + qnum + '"]').forEach(i => { i.checked = false; i.disabled = false; });
+  document.querySelectorAll('.q#q' + qnum + ' .opt').forEach(opt => opt.classList.remove('correct', 'wrong', 'missed'));
+  const resultEl = document.getElementById('result-' + qnum);
+  resultEl.textContent = '';
+  resultEl.className = 'q-result';
+  if (revealEl) revealEl.style.display = 'none';
+  card.className = card.className.replace(/\s*answered-\S+/g, '');
+  delete state[qnum];
+  updateScoreboard();
+}
+
+function filterQuestions(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.q').forEach(card => {
+    const qnum = parseInt(card.id.replace('q', ''), 10);
+    card.classList.remove('hidden');
+    if (type === 'unanswered' && state[qnum]) card.classList.add('hidden');
+    else if (type === 'correct' && state[qnum] !== 'correct') card.classList.add('hidden');
+    else if (type === 'wrong' && (state[qnum] === 'correct' || !state[qnum])) card.classList.add('hidden');
+  });
+}
+
+updateScoreboard();
+</script>
+</body>
+</html>
