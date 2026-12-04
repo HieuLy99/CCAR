@@ -1191,5 +1191,66 @@ function filterQuestions(type, btn) {
 
 updateScoreboard();
 </script>
+<!-- 50/50 feature -->
+<style>
+  .ff-bar { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin:-.25rem 0 1rem; padding:.6rem .85rem; border:1px dashed #99f6e4; border-radius:10px; background:#f0fdfa; font-size:.9rem; }
+  .ff-bar label { display:flex; align-items:center; gap:.45rem; font-weight:700; color:#03787c; cursor:pointer; }
+  .ff-bar input { width:18px; height:18px; accent-color:#03787c; }
+  .ff-bar .ff-note { color:#555; font-size:.82rem; }
+  .ff-bar button, .btn-ff { background:#fff; color:#03787c; border:1px solid #03787c; border-radius:8px; padding:.3rem .75rem; cursor:pointer; font-weight:700; font-size:.85rem; }
+  .btn-ff.on { background:#03787c; color:#fff; }
+  .opt.ff-hide { display:none; }
+  @media (max-width:640px){ .ff-bar{ margin-top:0 } }
+</style>
+<script>
+(function(){
+  const KEY = 'ff5050-' + location.pathname.split('/').pop();
+  const cards = [...document.querySelectorAll('.q')];
+  const correctOf = card => {
+    const b = card.querySelector('.btn-check'); const m = b && b.getAttribute('onclick').match(/\[(.*?)\]/);
+    return m ? (m[1].match(/[A-Z]/g) || []) : [];
+  };
+  function apply(card, on){
+    const opts = [...card.querySelectorAll('.opt')];
+    const btn = card.querySelector('.btn-ff');
+    opts.forEach(o => o.classList.remove('ff-hide'));
+    if (btn) btn.classList.toggle('on', on);
+    if (!on) return;
+    const ok = correctOf(card);
+    const wrong = opts.filter(o => !ok.includes(o.querySelector('input').value));
+    const keepWrong = wrong[Math.random() * wrong.length | 0];
+    let keptRight = 0;
+    opts.forEach(o => {
+      const v = o.querySelector('input').value;
+      // keep one correct option (the first) and one random wrong option
+      const keep = (ok.includes(v) && keptRight++ === 0) || o === keepWrong;
+      if (!keep) { o.classList.add('ff-hide'); const i = o.querySelector('input'); if (!i.disabled) i.checked = false; }
+    });
+  }
+  // per-question button
+  cards.forEach(card => {
+    const act = card.querySelector('.q-actions'); if (!act) return;
+    const b = document.createElement('button');
+    b.className = 'btn-ff'; b.type = 'button'; b.textContent = '50/50';
+    b.title = 'Chỉ giữ 2 đáp án: 1 đúng, 1 sai';
+    b.onclick = () => apply(card, !b.classList.contains('on'));
+    act.appendChild(b);
+  });
+  // global bar
+  const bar = document.createElement('div');
+  bar.className = 'ff-bar';
+  bar.innerHTML = '<label><input type="checkbox" id="ff-all"> 50/50 cho tất cả câu</label>'
+    + '<button type="button" id="ff-roll">Đổi đáp án sai khác</button>'
+    + '<span class="ff-note">Mỗi câu chỉ còn 2 đáp án: 1 đúng + 1 sai ngẫu nhiên. Hoặc bấm nút 50/50 ở từng câu.</span>';
+  const fb = document.querySelector('.filter-bar');
+  fb.parentNode.insertBefore(bar, fb);
+  const all = bar.querySelector('#ff-all');
+  const run = () => { cards.forEach(c => apply(c, all.checked)); localStorage.setItem(KEY, all.checked ? '1' : ''); };
+  all.onchange = run;
+  bar.querySelector('#ff-roll').onclick = () => cards.forEach(c => { if (c.querySelector('.btn-ff.on')) apply(c, true); });
+  if (localStorage.getItem(KEY)) { all.checked = true; run(); }
+})();
+</script>
+<!-- /50/50 feature -->
 </body>
 </html>
