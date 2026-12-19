@@ -75,6 +75,7 @@ table.rv tbody tr:hover{background:#f2f5fa}
 .modal .bd{padding:16px;line-height:1.55}
 .modal .ft{padding:10px 16px;display:flex;gap:8px;justify-content:flex-end;background:#e9edf3}
 .modal .ft .b{border-color:#1d3c6e}
+.orig{font-size:.8em;color:#777;margin-left:6px;white-space:nowrap}
 .hide{display:none!important}
 @media (max-width:640px){
   .top{height:auto;flex-wrap:wrap;padding:8px 12px;gap:6px 14px}
@@ -141,6 +142,15 @@ function setBars(mode){ // mode: start | exam | review | result
   $('modeTag').textContent = S ? (S.practice?'Chế độ luyện tập':'Chế độ thi thử') : '';
 }
 const Q = i => DATA[S.order[i]];
+const LET = 'ABCDEF';
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+// S.perm[n] = original letters in display order (only when shuffling answers)
+function makePerm(){ S.perm={}; if(S.shufA) S.order.forEach(k=>{const q=DATA[k];S.perm[q.n]=shuffle(q.opts.map(o=>o[0]))}); }
+const optsOf = q => { const p=S.perm&&S.perm[q.n]; return p ? p.map(L=>q.opts.find(o=>o[0]===L)) : q.opts; };
+const shown2 = q => !!(S.perm&&S.perm[q.n]);
+// original letter -> letter displayed on screen
+const dl = (q,L) => { const p=S.perm&&S.perm[q.n]; return p ? LET[p.indexOf(L)] : L; };
+const dls = (q,arr) => (arr||[]).map(L=>dl(q,L)).sort();
 const sameSet = (a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 const isRight = q => sameSet((S.ans[q.n]||[]).slice().sort(), q.ans.slice().sort());
 
@@ -159,20 +169,25 @@ function startScreen(){
       <label><input type="radio" name="md" value="practice"> <span><b>Luyện tập</b> – giao diện y hệt nhưng có nút <i>Show Answer</i> để xem đáp án + giải thích ngay.</span></label>
     </div>
     <div class="field">Thời gian:
-      <select id="tl"><option value="0">Không giới hạn</option><option value="${Math.round(n*1.5)}">${Math.round(n*1.5)} phút (1,5 phút/câu)</option><option value="${n*2}" selected>${n*2} phút (2 phút/câu)</option><option value="custom">Tự nhập…</option></select>
-      <input type="number" id="tlc" min="1" max="600" value="${n*2}" class="hide" style="width:80px"> <span id="tlcu" class="hide">phút</span>
+      <select id="tl"><option value="0">Không giới hạn</option><option value="1.5">1,5 phút/câu</option><option value="2" selected>2 phút/câu</option><option value="custom">Tự nhập…</option></select>
+      <input type="number" id="tlc" min="1" max="600" value="${n*2}" class="hide" style="width:80px"> <span id="tlcu" class="hide">phút (tổng)</span>
     </div>
-    <div class="field"><label><input type="checkbox" id="shuf"> Trộn thứ tự câu hỏi</label></div>
+    <div class="field">Số câu: <input type="number" id="cnt" min="1" max="${n}" value="${n}" style="width:80px"> / ${n} <span style="color:#666;font-size:.9em">(ít hơn ${n} thì lấy ngẫu nhiên)</span></div>
+    <div class="field"><label><input type="checkbox" id="shuf" checked> Trộn thứ tự câu hỏi</label></div>
+    <div class="field"><label><input type="checkbox" id="shufA" checked> Trộn thứ tự đáp án trong mỗi câu</label></div>
     <p class="legend">Phím tắt: ← / → chuyển câu · F đánh dấu · 1–5 hoặc A–E chọn đáp án · Chuột phải vào phương án để gạch bỏ (strikethrough).</p>
     <button class="b pri" id="go" style="margin-top:8px">Start Exam</button>
   </div>`;
   $('tl').onchange=e=>{const c=e.target.value==='custom';$('tlc').classList.toggle('hide',!c);$('tlcu').classList.toggle('hide',!c)};
   $('go').onclick=()=>{
     const practice=document.querySelector('input[name=md]:checked').value==='practice';
-    let lim=$('tl').value==='custom'?+$('tlc').value:+$('tl').value;
-    const order=DATA.map((_,i)=>i);
-    if($('shuf').checked) for(let i=order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}
-    S={practice,order,i:0,ans:{},flag:{},x:{},shown:{},limit:lim*60,left:lim*60,done:false};
+    const cnt=Math.max(1,Math.min(n,+$('cnt').value||n));
+    let order=DATA.map((_,i)=>i);
+    if(cnt<n){ shuffle(order); order=order.slice(0,cnt); if(!$('shuf').checked) order.sort((a,b)=>a-b); }
+    else if($('shuf').checked) shuffle(order);
+    let lim=$('tl').value==='custom'?+$('tlc').value:Math.round(+$('tl').value*cnt);
+    S={practice,order,i:0,ans:{},flag:{},x:{},shown:{},limit:lim*60,left:lim*60,done:false,shufA:$('shufA').checked};
+    makePerm();
     save(); runTimer(); showQ(0);
   };
 }
@@ -196,14 +211,17 @@ function showQ(i, resultMode){
   const type=q.multi?'checkbox':'radio';
   let h=`<div class="qno">Question ${i+1}<span style="font-weight:400;color:#666"> &nbsp;(#${q.n})</span></div><p class="stem">${q.title}</p>`;
   if(q.multi) h+=`<p class="hint">Choose ${q.ans.length}.</p>`;
-  h+=q.opts.map(([L,t])=>{
+  const sh=shown2(q);
+  h+=optsOf(q).map(([L,t],pos)=>{
     let c='opt'; if(sel.includes(L)) c+=' sel'; if(xs.includes(L)) c+=' x';
     if(reveal){ const ok=q.ans.includes(L), s=sel.includes(L); if(ok&&s) c+=' ok'; else if(!ok&&s) c+=' bad'; else if(ok) c+=' miss'; }
-    return `<label class="${c}" data-l="${L}"><input type="${type}" name="o" value="${L}" ${sel.includes(L)?'checked':''} ${reveal?'disabled':''}><span>${t}</span></label>`;
+    const K=LET[pos], txt=sh ? K+'. '+t.replace(/^[A-F]\.\s*/,'') : t;
+    const tag=(reveal&&sh&&K!==L)?`<span class="orig">(gốc ${L})</span>`:'';
+    return `<label class="${c}" data-l="${L}" data-k="${K}"><input type="${type}" name="o" value="${L}" ${sel.includes(L)?'checked':''} ${reveal?'disabled':''}><span>${txt}${tag}</span></label>`;
   }).join('');
   if(reveal){
     const r=isRight(q), none=!sel.length;
-    h+=`<div class="expl"><div class="verdict ${r?'ok':'bad'}">${none?'Chưa trả lời':r?'✓ Correct':'✗ Incorrect'} — Đáp án đúng: ${q.ans.join(', ')}</div>${q.expl}</div>`;
+    h+=`<div class="expl"><div class="verdict ${r?'ok':'bad'}">${none?'Chưa trả lời':r?'✓ Correct':'✗ Incorrect'} — Đáp án đúng: ${dls(q,q.ans).join(', ')}${sh&&dls(q,q.ans).join()!==q.ans.join()?` <span style="font-weight:400;color:#666">(gốc ${q.ans.join(', ')} — phần giải thích dưới đây dùng chữ cái gốc)</span>`:''}</div>${q.expl}</div>`;
   } else if(S.practice){
     h+=`<button class="b" style="border-color:#1d3c6e;margin-top:10px" onclick="S.shown[${q.n}]=1;showQ(${i})">Show Answer</button>`;
   }
@@ -288,13 +306,14 @@ function results(f){
       <button class="b pri" onclick="localStorage.removeItem(KEY);startScreen()">Thi lại từ đầu</button>
     </div>
     <table class="rv"><thead><tr><th style="width:80px">Question</th><th style="width:70px">Số đề</th><th>Kết quả</th><th>Bạn chọn</th><th>Đáp án</th></tr></thead><tbody>
-    ${shown.map(r=>`<tr onclick="showQ(${r.i},true)"><td>${r.i+1}</td><td>#${r.q.n}</td><td class="${r.ok?'st-ok':'st-inc'}">${r.ok?'Correct':r.none?'Unanswered':'Incorrect'}</td><td>${(S.ans[r.q.n]||[]).join(', ')||'—'}</td><td>${r.q.ans.join(', ')}</td></tr>`).join('')}
+    ${shown.map(r=>`<tr onclick="showQ(${r.i},true)"><td>${r.i+1}</td><td>#${r.q.n}</td><td class="${r.ok?'st-ok':'st-inc'}">${r.ok?'Correct':r.none?'Unanswered':'Incorrect'}</td><td>${dls(r.q,S.ans[r.q.n]).join(', ')||'—'}</td><td>${dls(r.q,r.q.ans).join(', ')}</td></tr>`).join('')}
     </tbody></table></div>`;
   $('main').scrollTop=0;
 }
 function retryWrong(){
   const order=S.order.filter(k=>!isRight(DATA[k]));
-  S={practice:S.practice,order,i:0,ans:{},flag:{},x:{},shown:{},limit:S.limit?order.length*120:0,left:S.limit?order.length*120:0,done:false};
+  S={practice:S.practice,order,i:0,ans:{},flag:{},x:{},shown:{},limit:S.limit?order.length*120:0,left:S.limit?order.length*120:0,done:false,shufA:S.shufA};
+  makePerm();
   save(); runTimer(); showQ(0);
 }
 
@@ -308,7 +327,7 @@ document.addEventListener('keydown',e=>{
   else if((e.key==='f'||e.key==='F')&&!S.done){$('flag').click()}
   else {
     let k=e.key.toUpperCase(); if(/^[1-6]$/.test(k)) k='ABCDEF'[k-1];
-    const inp=$('view').querySelector(`.opt[data-l="${k}"] input`);
+    const inp=$('view').querySelector(`.opt[data-k="${k}"] input`);
     if(inp&&!inp.disabled){inp.click()}
   }
 });

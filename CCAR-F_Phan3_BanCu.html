@@ -1252,5 +1252,80 @@ updateScoreboard();
 })();
 </script>
 <!-- /50/50 feature -->
+<!-- shuffle feature -->
+<style>
+  .sh-bar { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin:0 0 1rem; padding:.6rem .85rem; border:1px dashed #c7d2fe; border-radius:10px; background:#eef2ff; font-size:.9rem; }
+  .sh-bar b { color:#3730a3; }
+  .sh-bar button { background:#fff; color:#3730a3; border:1px solid #3730a3; border-radius:8px; padding:.3rem .75rem; cursor:pointer; font-weight:700; font-size:.85rem; }
+  .sh-bar .sh-note { color:#555; font-size:.82rem; }
+  .opt .orig { display:none; font-size:.8em; color:#777; margin-left:6px; white-space:nowrap; }
+  .q:has(.opt.correct, .opt.wrong, .opt.missed) .opt .orig { display:inline; }
+</style>
+<script>
+(function(){
+  const LET = 'ABCDEF';
+  const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const cards = [...document.querySelectorAll('.q')];
+  if (!cards.length) return;
+  const marker = document.createComment('q-start');
+  cards[0].parentNode.insertBefore(marker, cards[0]);
+  const place = list => { let at = marker; list.forEach(c => { at.parentNode.insertBefore(c, at.nextSibling); at = c; }); };
+
+  // remember original option text
+  cards.forEach(c => c.querySelectorAll('.opt').forEach(o => { const s=o.querySelector('span'); o.dataset.txt = s.innerHTML; }));
+
+  // original letter -> displayed letter, per card
+  const disp = (card, L) => { const o=[...card.querySelectorAll('.opt')]; const i=o.findIndex(x=>x.querySelector('input').value===L); return i<0?L:LET[i]; };
+  function relabel(card, shuffled){
+    card.querySelectorAll('.opt').forEach((o, i) => {
+      const L = o.querySelector('input').value, s = o.querySelector('span');
+      if (!shuffled) { s.innerHTML = o.dataset.txt; return; }
+      const K = LET[i];
+      s.innerHTML = K + '. ' + o.dataset.txt.replace(/^[A-F]\.\s*/, '') + (K!==L ? '<span class="orig">(gốc '+L+')</span>' : '');
+    });
+    card.dataset.shuf = shuffled ? '1' : '';
+  }
+  function shuffleAnswers(on){
+    cards.forEach(card => {
+      const box = card.querySelector('.choices'); if (!box) return;
+      const opts = [...box.querySelectorAll('.opt')];
+      const order = on ? shuffle(opts.slice()) : opts.slice().sort((a,b)=>a.querySelector('input').value.localeCompare(b.querySelector('input').value));
+      order.forEach(o => box.appendChild(o));
+      relabel(card, on);
+      fixResult(card);
+    });
+  }
+  // rewrite "Đáp án đúng: X" in the result line to displayed letters
+  function fixResult(card){
+    const r = card.querySelector('.q-result'); if (!r) return;
+    if (r.dataset.raw === undefined) r.dataset.raw = r.innerHTML;
+    const raw = r.dataset.raw;
+    const out = raw.replace(/(Đáp án đúng: )([A-F](?:, [A-F])*)/, (m, p, ls) => {
+      if (!card.dataset.shuf) return m;
+      const d = ls.split(', ').map(L => disp(card, L)).sort().join(', ');
+      return d === ls ? m : p + d + ' (gốc ' + ls + ')';
+    });
+    r.innerHTML = out;
+  }
+  ['checkAnswer','revealAnswer','resetQuestion'].forEach(fn => {
+    const orig = window[fn];
+    window[fn] = function(qnum){ const res = orig.apply(this, arguments); const c=document.getElementById('q'+qnum); if (c) { const r=c.querySelector('.q-result'); if (r) { r.dataset.raw = r.innerHTML; fixResult(c); } } return res; };
+  });
+
+  const bar = document.createElement('div');
+  bar.className = 'sh-bar';
+  bar.innerHTML = '<b>Trộn:</b>'
+    + '<button type="button" id="sh-q">Trộn thứ tự câu</button>'
+    + '<button type="button" id="sh-a">Trộn thứ tự đáp án</button>'
+    + '<button type="button" id="sh-reset">Thứ tự gốc</button>'
+    + '<span class="sh-note">Sau khi Check / Show answer, mỗi phương án hiện chữ cái gốc để đối chiếu với phần giải thích.</span>';
+  const fb = document.querySelector('.filter-bar');
+  fb.parentNode.insertBefore(bar, fb);
+  bar.querySelector('#sh-q').onclick = () => { place(shuffle(cards.slice())); cards[0].parentNode.scrollIntoView && bar.scrollIntoView({behavior:'smooth'}); };
+  bar.querySelector('#sh-a').onclick = () => shuffleAnswers(true);
+  bar.querySelector('#sh-reset').onclick = () => { place(cards); shuffleAnswers(false); };
+})();
+</script>
+<!-- /shuffle feature -->
 </body>
 </html>
