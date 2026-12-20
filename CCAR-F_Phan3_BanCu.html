@@ -1272,16 +1272,19 @@ updateScoreboard();
   const place = list => { let at = marker; list.forEach(c => { at.parentNode.insertBefore(c, at.nextSibling); at = c; }); };
 
   // remember original option text
-  cards.forEach(c => c.querySelectorAll('.opt').forEach(o => { const s=o.querySelector('span'); o.dataset.txt = s.innerHTML; }));
+  // split option text into  prefix "A. " | body | (gốc X)  so relabeling never touches the body (keeps highlights)
+  cards.forEach(c => c.querySelectorAll('.opt').forEach(o => {
+    const s=o.querySelector('span'); const m=s.innerHTML.match(/^([A-F])\.\s*/);
+    s.innerHTML='<span class="pre">'+(m?m[1]+'. ':'')+'</span><span class="tx">'+s.innerHTML.slice(m?m[0].length:0)+'</span><span class="orig"></span>';
+  }));
 
   // original letter -> displayed letter, per card
   const disp = (card, L) => { const o=[...card.querySelectorAll('.opt')]; const i=o.findIndex(x=>x.querySelector('input').value===L); return i<0?L:LET[i]; };
   function relabel(card, shuffled){
     card.querySelectorAll('.opt').forEach((o, i) => {
-      const L = o.querySelector('input').value, s = o.querySelector('span');
-      if (!shuffled) { s.innerHTML = o.dataset.txt; return; }
-      const K = LET[i];
-      s.innerHTML = K + '. ' + o.dataset.txt.replace(/^[A-F]\.\s*/, '') + (K!==L ? '<span class="orig">(gốc '+L+')</span>' : '');
+      const L = o.querySelector('input').value, K = shuffled ? LET[i] : L;
+      o.querySelector('.pre').textContent = K + '. ';
+      o.querySelector('.orig').textContent = (shuffled && K!==L) ? '(gốc '+L+')' : '';
     });
     card.dataset.shuf = shuffled ? '1' : '';
   }
@@ -1318,7 +1321,7 @@ updateScoreboard();
     + '<button type="button" id="sh-q">Trộn thứ tự câu</button>'
     + '<button type="button" id="sh-a">Trộn thứ tự đáp án</button>'
     + '<button type="button" id="sh-reset">Thứ tự gốc</button>'
-    + '<span class="sh-note">Sau khi Check / Show answer, mỗi phương án hiện chữ cái gốc để đối chiếu với phần giải thích.</span>';
+    + '<span class="sh-note">Sau khi Check / Show answer, mỗi phương án hiện chữ cái gốc để đối chiếu với phần giải thích. Bôi chọn chữ rồi bấm <b>Tô sáng</b> (hoặc phím H) để đánh dấu.</span>';
   const fb = document.querySelector('.filter-bar');
   fb.parentNode.insertBefore(bar, fb);
   bar.querySelector('#sh-q').onclick = () => { place(shuffle(cards.slice())); cards[0].parentNode.scrollIntoView && bar.scrollIntoView({behavior:'smooth'}); };
@@ -1327,5 +1330,81 @@ updateScoreboard();
 })();
 </script>
 <!-- /shuffle feature -->
+<!-- highlight feature -->
+<style>
+  mark.hl { background:#ffe066; color:inherit; padding:0; border-radius:2px; }
+  #hlpop { position:fixed; z-index:50; display:flex; gap:4px; background:#03787c; padding:4px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,.3); }
+  #hlpop button { border:0; border-radius:6px; padding:5px 10px; font-size:13px; font-weight:700; cursor:pointer; background:#fff; color:#03787c; }
+  #hlpop button[data-a=on] { background:#ffe066; color:#1b1b1b; }
+  #hlpop.hide { display:none; }
+  .opt { -webkit-user-select:text; user-select:text; }
+  .opt .tx { cursor:text; }
+</style>
+<div id="hlpop" class="hide"><button type="button" data-a="on">🖍 Tô sáng (H)</button><button type="button" data-a="off">Bỏ tô</button></div>
+<script>
+(function(){
+  const KEY = 'hl-' + location.pathname.split('/').pop();
+  let HL = {}; try { HL = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) {}
+  // highlightable parts: question title, each option body, explanation
+  const targets = () => {
+    const out = [];
+    document.querySelectorAll('.q').forEach(c => {
+      const t = c.querySelector('.q-title'); if (t) out.push([c.id+':title', t]);
+      c.querySelectorAll('.opt').forEach(o => { const x=o.querySelector('.tx')||o.querySelector('span'); out.push([c.id+':'+o.querySelector('input').value, x]); });
+      const e = c.querySelector('.answer-reveal'); if (e) out.push([c.id+':expl', e]);
+    });
+    return out;
+  };
+  const T = targets();
+  T.forEach(([k, el]) => { el.dataset.h = k; if (HL[k] != null) el.innerHTML = HL[k]; });
+  const store = () => { HL = {}; T.forEach(([k, el]) => { if (el.querySelector('mark.hl')) HL[k] = el.innerHTML; }); localStorage.setItem(KEY, JSON.stringify(HL)); };
+
+  const pop = document.getElementById('hlpop');
+  const selRange = () => { const s=getSelection(); if (!s.rangeCount || s.isCollapsed) return null; return s.getRangeAt(0); };
+  function textNodesIn(r){
+    let root = r.commonAncestorContainer; if (root.nodeType === 3) root = root.parentNode;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), out = []; let n;
+    while ((n = w.nextNode())) if (r.intersectsNode(n) && n.parentElement.closest('[data-h]') && n.nodeValue.trim()) out.push(n);
+    return out;
+  }
+  function hlOn(r){
+    const jobs = textNodesIn(r).map(n => [n, n===r.startContainer ? r.startOffset : 0, n===r.endContainer ? r.endOffset : n.nodeValue.length]);
+    jobs.forEach(([n, s, e]) => {
+      if (s >= e || n.parentElement.closest('mark.hl')) return;
+      let t = n; if (s > 0) t = t.splitText(s); if (e - s < t.nodeValue.length) t.splitText(e - s);
+      const m = document.createElement('mark'); m.className = 'hl'; t.parentNode.insertBefore(m, t); m.appendChild(t);
+    });
+  }
+  function hlOff(r){
+    document.querySelectorAll('mark.hl').forEach(m => { if (!r.intersectsNode(m)) return; const p=m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); m.remove(); p.normalize(); });
+  }
+  function act(on){ const r=selRange(); if (!r || !textNodesIn(r).length) return; on ? hlOn(r) : hlOff(r); getSelection().removeAllRanges(); pop.classList.add('hide'); store(); }
+
+  let timer = null;
+  document.addEventListener('selectionchange', () => { clearTimeout(timer); timer = setTimeout(() => {
+    const r = selRange();
+    if (!r || !textNodesIn(r).length) { pop.classList.add('hide'); return; }
+    const b = r.getBoundingClientRect(); pop.classList.remove('hide');
+    pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, b.left + b.width/2 - pop.offsetWidth/2)) + 'px';
+    pop.style.top = (b.top > pop.offsetHeight + 12 ? b.top - pop.offsetHeight - 8 : b.bottom + 8) + 'px';
+  }, 200); });
+  addEventListener('scroll', () => pop.classList.add('hide'), {passive:true});
+  pop.addEventListener('mousedown', e => e.preventDefault());
+  pop.onclick = e => { const a = e.target.dataset.a; if (a) act(a === 'on'); };
+  // dragging to select text inside an option must not tick that option
+  document.addEventListener('click', e => { if (e.target.closest('.opt') && String(getSelection())) e.preventDefault(); }, true);
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'h' || e.key === 'H') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && selRange()) { e.preventDefault(); act(true); }
+  });
+  // per-question "clear highlights" button
+  document.querySelectorAll('.q').forEach(c => {
+    const a = c.querySelector('.q-actions'); if (!a) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-reset'; b.textContent = 'Xoá tô sáng';
+    b.onclick = () => { c.querySelectorAll('mark.hl').forEach(m => { const p=m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); m.remove(); p.normalize(); }); store(); };
+    a.appendChild(b);
+  });
+})();
+</script>
+<!-- /highlight feature -->
 </body>
 </html>

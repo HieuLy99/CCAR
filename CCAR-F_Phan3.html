@@ -76,6 +76,11 @@ table.rv tbody tr:hover{background:#f2f5fa}
 .modal .ft{padding:10px 16px;display:flex;gap:8px;justify-content:flex-end;background:#e9edf3}
 .modal .ft .b{border-color:#1d3c6e}
 .orig{font-size:.8em;color:#777;margin-left:6px;white-space:nowrap}
+mark.hl{background:#ffe066;color:inherit;padding:0;border-radius:2px}
+#hlpop{position:fixed;z-index:15;display:flex;gap:4px;background:#1d3c6e;padding:4px;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#hlpop button{border:0;border-radius:3px;padding:5px 10px;font-size:13px;font-weight:700;cursor:pointer;background:#fff;color:#1d3c6e}
+#hlpop button[data-a=on]{background:#ffe066;color:#1b1b1b}
+#hlClear{border:1px solid #9aa6b8;background:#fff;border-radius:3px;padding:2px 8px;cursor:pointer;font-size:13px}
 .hide{display:none!important}
 @media (max-width:640px){
   .top{height:auto;flex-wrap:wrap;padding:8px 12px;gap:6px 14px}
@@ -100,6 +105,7 @@ table.rv tbody tr:hover{background:#f2f5fa}
 </div>
 <div class="sub" id="subbar">
   <span class="zoom">Zoom <button onclick="zoom(-1)">A−</button> <button onclick="zoom(1)">A+</button></span>
+  <button id="hlClear" class="hide" title="Xoá toàn bộ phần tô sáng của câu này">Xoá tô sáng</button>
   <span id="modeTag" style="color:#444"></span>
   <label class="flag hide" id="flagwrap"><input type="checkbox" id="flag"> Flag for Review</label>
 </div>
@@ -114,6 +120,7 @@ table.rv tbody tr:hover{background:#f2f5fa}
   <button class="b ghost" id="bReview">Review</button>
 </div>
 
+<div id="hlpop" class="hide"><button data-a="on">🖍 Tô sáng (H)</button><button data-a="off">Bỏ tô</button></div>
 <div class="modal" id="modal"><div class="box"><div class="hd" id="mh"></div><div class="bd" id="mb"></div><div class="ft" id="mf"></div></div></div>
 
 <script>
@@ -135,6 +142,7 @@ function setBars(mode){ // mode: start | exam | review | result
   $('qcount').classList.toggle('hide', !(exam || mode==='result-q'));
   $('tbox').classList.toggle('hide', !(S && S.limit && (exam||mode==='review')));
   $('flagwrap').classList.toggle('hide', !exam);
+  $('hlClear').classList.toggle('hide', !(exam||mode==='result-q'));
   $('bPrev').classList.toggle('hide', !(exam||mode==='result-q'));
   $('bNext').classList.toggle('hide', !(exam||mode==='result-q'));
   $('bReview').classList.toggle('hide', !(exam||mode==='result-q'));
@@ -175,7 +183,7 @@ function startScreen(){
     <div class="field">Số câu: <input type="number" id="cnt" min="1" max="${n}" value="${n}" style="width:80px"> / ${n} <span style="color:#666;font-size:.9em">(ít hơn ${n} thì lấy ngẫu nhiên)</span></div>
     <div class="field"><label><input type="checkbox" id="shuf" checked> Trộn thứ tự câu hỏi</label></div>
     <div class="field"><label><input type="checkbox" id="shufA" checked> Trộn thứ tự đáp án trong mỗi câu</label></div>
-    <p class="legend">Phím tắt: ← / → chuyển câu · F đánh dấu · 1–5 hoặc A–E chọn đáp án · Chuột phải vào phương án để gạch bỏ (strikethrough).</p>
+    <p class="legend">Phím tắt: ← / → chuyển câu · F đánh dấu · 1–5 hoặc A–E chọn đáp án · Chuột phải vào phương án để gạch bỏ (strikethrough). Bôi chọn chữ trong đề/đáp án rồi bấm <b>Tô sáng</b> (hoặc phím H) để đánh dấu.</p>
     <button class="b pri" id="go" style="margin-top:8px">Start Exam</button>
   </div>`;
   $('tl').onchange=e=>{const c=e.target.value==='custom';$('tlc').classList.toggle('hide',!c);$('tlcu').classList.toggle('hide',!c)};
@@ -209,15 +217,15 @@ function showQ(i, resultMode){
   $('qi').textContent=i+1; $('qn').textContent=S.order.length;
   $('flag').checked=!!S.flag[q.n]; $('flagwrap').classList.toggle('on',!!S.flag[q.n]);
   const type=q.multi?'checkbox':'radio';
-  let h=`<div class="qno">Question ${i+1}<span style="font-weight:400;color:#666"> &nbsp;(#${q.n})</span></div><p class="stem">${q.title}</p>`;
+  let h=`<div class="qno">Question ${i+1}<span style="font-weight:400;color:#666"> &nbsp;(#${q.n})</span></div><p class="stem" data-h="stem">${q.title}</p>`;
   if(q.multi) h+=`<p class="hint">Choose ${q.ans.length}.</p>`;
   const sh=shown2(q);
   h+=optsOf(q).map(([L,t],pos)=>{
     let c='opt'; if(sel.includes(L)) c+=' sel'; if(xs.includes(L)) c+=' x';
     if(reveal){ const ok=q.ans.includes(L), s=sel.includes(L); if(ok&&s) c+=' ok'; else if(!ok&&s) c+=' bad'; else if(ok) c+=' miss'; }
-    const K=LET[pos], txt=sh ? K+'. '+t.replace(/^[A-F]\.\s*/,'') : t;
+    const K=LET[pos], body=t.replace(/^[A-F]\.\s*/,''), pre=(sh?K:L)+'. ';
     const tag=(reveal&&sh&&K!==L)?`<span class="orig">(gốc ${L})</span>`:'';
-    return `<label class="${c}" data-l="${L}" data-k="${K}"><input type="${type}" name="o" value="${L}" ${sel.includes(L)?'checked':''} ${reveal?'disabled':''}><span>${txt}${tag}</span></label>`;
+    return `<label class="${c}" data-l="${L}" data-k="${K}"><input type="${type}" name="o" value="${L}" ${sel.includes(L)?'checked':''} ${reveal?'disabled':''}><span>${pre}<span class="tx" data-h="${L}">${body}</span>${tag}</span></label>`;
   }).join('');
   if(reveal){
     const r=isRight(q), none=!sel.length;
@@ -225,7 +233,7 @@ function showQ(i, resultMode){
   } else if(S.practice){
     h+=`<button class="b" style="border-color:#1d3c6e;margin-top:10px" onclick="S.shown[${q.n}]=1;showQ(${i})">Show Answer</button>`;
   }
-  $('view').innerHTML=h; $('main').scrollTop=0;
+  $('view').innerHTML=h; $('main').scrollTop=0; restoreHL(q);
   $('bPrev').disabled=i===0;
   $('bNext').textContent = i===S.order.length-1 ? (resultMode?'Next ›':'Next ›') : 'Next ›';
   $('bNext').disabled = resultMode && i===S.order.length-1;
@@ -238,6 +246,7 @@ function showQ(i, resultMode){
       if(q.multi) a=inp.checked?[...a,L]:a.filter(x=>x!==L); else a=[L];
       S.ans[q.n]=a.sort(); save(); showQ(i);
     };
+    el.addEventListener('click',e=>{ if(String(getSelection())) e.preventDefault(); }); // bôi chữ không làm chọn đáp án
     el.oncontextmenu=e=>{e.preventDefault();let x=S.x[q.n]||[];S.x[q.n]=x.includes(L)?x.filter(y=>y!==L):[...x,L];save();showQ(i)};
   });
 }
@@ -325,12 +334,50 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'){e.preventDefault();$('bNext').click()}
   else if(e.key==='ArrowLeft'){e.preventDefault();$('bPrev').click()}
   else if((e.key==='f'||e.key==='F')&&!S.done){$('flag').click()}
+  else if((e.key==='h'||e.key==='H')&&selRange()){e.preventDefault();hlAct(true)}
   else {
     let k=e.key.toUpperCase(); if(/^[1-6]$/.test(k)) k='ABCDEF'[k-1];
     const inp=$('view').querySelector(`.opt[data-k="${k}"] input`);
     if(inp&&!inp.disabled){inp.click()}
   }
 });
+/* ---------- highlight (tô sáng) ---------- */
+const HLKEY=KEY+'-hl'; let HL={}; try{HL=JSON.parse(localStorage.getItem(HLKEY)||'{}')}catch(e){}
+function restoreHL(q){const h=HL[q.n]; if(!h) return; $('view').querySelectorAll('[data-h]').forEach(el=>{const v=h[el.dataset.h]; if(v!=null) el.innerHTML=v;});}
+function storeHL(){ if(!S) return; const q=Q(S.i), o={}; let any=false;
+  $('view').querySelectorAll('[data-h]').forEach(el=>{ if(el.querySelector('mark.hl')){o[el.dataset.h]=el.innerHTML;any=true;} });
+  if(any) HL[q.n]=o; else delete HL[q.n]; localStorage.setItem(HLKEY,JSON.stringify(HL)); }
+function selRange(){const s=getSelection(); if(!s.rangeCount||s.isCollapsed) return null; const r=s.getRangeAt(0); return $('view').contains(r.commonAncestorContainer)?r:null;}
+function textNodesIn(r){
+  let root=r.commonAncestorContainer; if(root.nodeType===3) root=root.parentNode;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), out=[]; let n;
+  while((n=w.nextNode())) if(r.intersectsNode(n)&&n.parentElement.closest('[data-h]')&&n.nodeValue.trim()) out.push(n);
+  return out;
+}
+function hlOn(r){
+  const jobs=textNodesIn(r).map(n=>[n, n===r.startContainer?r.startOffset:0, n===r.endContainer?r.endOffset:n.nodeValue.length]);
+  jobs.forEach(([n,s,e])=>{
+    if(s>=e||n.parentElement.closest('mark.hl')) return;
+    let t=n; if(s>0) t=t.splitText(s); if(e-s<t.nodeValue.length) t.splitText(e-s);
+    const m=document.createElement('mark'); m.className='hl'; t.parentNode.insertBefore(m,t); m.appendChild(t);
+  });
+}
+function hlOff(r){
+  $('view').querySelectorAll('mark.hl').forEach(m=>{ if(!r.intersectsNode(m)) return; const p=m.parentNode; while(m.firstChild) p.insertBefore(m.firstChild,m); m.remove(); p.normalize(); });
+}
+function hlAct(on){ const r=selRange(); if(!r) return; on?hlOn(r):hlOff(r); getSelection().removeAllRanges(); $('hlpop').classList.add('hide'); storeHL(); }
+let hlT=null;
+document.addEventListener('selectionchange',()=>{ clearTimeout(hlT); hlT=setTimeout(()=>{
+  const r=selRange(), p=$('hlpop');
+  if(!r||!textNodesIn(r).length){ p.classList.add('hide'); return; }
+  const b=r.getBoundingClientRect(); p.classList.remove('hide');
+  p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,b.left+b.width/2-p.offsetWidth/2))+'px';
+  p.style.top=(b.top>p.offsetHeight+12?b.top-p.offsetHeight-8:b.bottom+8)+'px';
+},200); });
+$('main').addEventListener('scroll',()=>$('hlpop').classList.add('hide'));
+$('hlpop').addEventListener('mousedown',e=>e.preventDefault());
+$('hlpop').onclick=e=>{ const a=e.target.dataset.a; if(a) hlAct(a==='on'); };
+$('hlClear').onclick=()=>{ if(!S) return; delete HL[Q(S.i).n]; localStorage.setItem(HLKEY,JSON.stringify(HL)); showQ(S.i,S.done); };
 startScreen();
 </script>
 </body>
